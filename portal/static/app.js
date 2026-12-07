@@ -170,10 +170,11 @@ function switchTab(next) {
   }
 }
 
-function renderHost(value) {
-  const root = $('host-ip');
+function renderHost(targetId, value, emptyText = '暂未取得公网 IPv6') {
+  const root = $(targetId);
   root.replaceChildren();
-  if (!value) { root.textContent = '暂未取得公网 IPv6'; return; }
+  if (!value) { root.textContent = emptyText; return; }
+  if (!value.includes(':')) { root.textContent = value; return; }
   const parts = value.split(':');
   parts.forEach((part, i) => {
     root.append(document.createTextNode(part + (i < parts.length - 1 ? ':' : '')));
@@ -224,16 +225,36 @@ function renderDashboard(d) {
   text('live-status', ready ? '主机就绪' : d.stale ? '等待采样' : '需要检查');
   text('updated', d.sampledAt ? when(d.sampledAt).split(' ').pop() : '—');
 
-  renderHost(r.host);
-  $('copy-ip').disabled = !r.host || !r.addressValid;
-  text('ps5-state', r.ps5Valid ? `PlayStation 5 · ${r.ps5 || ''} 在线` : r.ps5 ? `PS5 (${r.ps5}) 暂未响应` : 'PS5 待核对');
+  text('ps5-state', r.ps5Valid ? 'PlayStation 5 在线' : r.ps5 ? 'PlayStation 5 暂未响应' : 'PlayStation 5 待核对');
+  const lanTag = $('ps5-lan-tag');
+  if (r.ps5) {
+    lanTag.textContent = `内网 ${r.ps5}`;
+    lanTag.hidden = false;
+  } else {
+    lanTag.hidden = true;
+  }
 
   const ddns = d.ddns || null;
-  const showHeroDdns = Boolean(ddns && ddns.enabled && ddns.domain);
-  $('hero-ddns-row').hidden = !showHeroDdns;
-  if (showHeroDdns) {
-    text('hero-ddns-domain', ddns.domain);
-    text('hero-ddns-badge', ddns.running ? '自动同步中' : '服务已停');
+  const useDdns = Boolean(ddns && ddns.enabled && ddns.domain);
+  const badge = $('hero-ddns-badge');
+  if (useDdns) {
+    text('hero-addr-hint', '固定远程域名（推荐）· 运营商换 IPv6 自动跟随，直接填入串流软件');
+    renderHost('host-primary', ddns.domain);
+    badge.textContent = ddns.running ? '自动同步中' : '同步已暂停';
+    badge.classList.toggle('warn', !ddns.running);
+    badge.hidden = false;
+    $('copy-primary').disabled = false;
+    $('copy-primary').querySelector('span').textContent = '复制连接地址';
+    $('hero-fallback-row').hidden = !r.host;
+    if (r.host) renderHost('host-ip', r.host);
+    $('copy-ip').disabled = !r.host || !r.addressValid;
+  } else {
+    text('hero-addr-hint', '公网 IPv6 直连地址 · 直接填入串流软件');
+    renderHost('host-primary', r.host);
+    badge.hidden = true;
+    $('copy-primary').disabled = !r.host || !r.addressValid;
+    $('copy-primary').querySelector('span').textContent = '复制 IPv6';
+    $('hero-fallback-row').hidden = true;
   }
 
   const change = r.addressChange;
@@ -1091,11 +1112,12 @@ function renderDdns(data, forceFill = false) {
       : data.syncState === 'stopped' ? 'bad' : '';
     setDot('ddns-dot', tone);
     text('ddns-sync-msg', data.syncMessage || '—');
-    const resolvedTxt = data.resolvedIpv6 && data.resolvedIpv6.length
-      ? `AAAA 解析：${data.resolvedIpv6[0]}`
-      : 'AAAA 解析：暂无公网记录';
-    const activeTxt = data.activeIpv6 ? `本机监听：${data.activeIpv6}` : '本机监听：—';
-    text('ddns-dns-detail', `${resolvedTxt}  ·  ${activeTxt}`);
+    const detailTxt = data.syncState === 'synced' && data.resolvedIpv6?.length
+      ? `AAAA 指向：${data.resolvedIpv6[0]}`
+      : data.resolvedIpv6?.length
+        ? `公网 AAAA：${data.resolvedIpv6[0]}  ·  本机监听：${data.activeIpv6 || '—'}`
+        : `本机监听：${data.activeIpv6 || '—'}  ·  暂无公网 AAAA 记录`;
+    text('ddns-dns-detail', detailTxt);
     $('ddns-copy-domain').hidden = !data.domain;
   }
 
@@ -1202,26 +1224,28 @@ $('logout').onclick = async () => {
   } catch (e) { toast(e.message); }
 };
 
-$('copy-ip').onclick = async () => {
-  const btn = $('copy-ip');
+$('copy-primary').onclick = async () => {
+  const btn = $('copy-primary');
+  const ddns = dashboard?.ddns;
+  const useDdns = Boolean(ddns && ddns.enabled && ddns.domain);
+  const value = useDdns ? ddns.domain : dashboard?.relay?.host;
+  if (!value) return;
+  const label = useDdns ? '复制连接地址' : '复制 IPv6';
   try {
-    await navigator.clipboard.writeText(dashboard.relay.host);
+    await navigator.clipboard.writeText(value);
     btn.querySelector('span').textContent = '已复制';
-    toast('公网 IPv6 已复制');
-    setTimeout(() => { btn.querySelector('span').textContent = '复制 IPv6'; }, 1600);
+    toast(useDdns ? '固定域名已复制，直接填入串流软件即可' : '公网 IPv6 已复制');
+    setTimeout(() => { btn.querySelector('span').textContent = label; }, 1600);
   } catch { toast('复制失败，请长按地址复制'); }
 };
 
-$('copy-ddns').onclick = async () => {
-  const domain = dashboard?.ddns?.domain;
-  if (!domain) return;
-  const btn = $('copy-ddns');
+$('copy-ip').onclick = async () => {
+  const host = dashboard?.relay?.host;
+  if (!host) return;
   try {
-    await navigator.clipboard.writeText(domain);
-    btn.querySelector('span').textContent = '已复制';
-    toast('动态域名已复制');
-    setTimeout(() => { btn.querySelector('span').textContent = '复制域名'; }, 1600);
-  } catch { toast('复制失败'); }
+    await navigator.clipboard.writeText(host);
+    toast('备用公网 IPv6 已复制');
+  } catch { toast('复制失败，请长按地址复制'); }
 };
 
 document.querySelectorAll('[data-tab]').forEach(el => {

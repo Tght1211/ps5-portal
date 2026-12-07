@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>PS5 Portal</title>
 <link rel="icon" href="/assets/icon.svg">
-<link rel="stylesheet" href="/assets/app.css?v=20261207-apple6">
-<script src="/assets/app.js?v=20261207-apple6" defer></script>
+<link rel="stylesheet" href="/assets/app.css?v=20261208-apple7">
+<script src="/assets/app.js?v=20261208-apple7" defer></script>
 </head>
 <body>
 <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -113,26 +113,24 @@
     <div class="hero-meta">
      <div class="hero-identity">
       <span class="sq sq-blue"><svg class="icon sm"><use href="#i-game"/></svg></span>
-      <div><strong id="ps5-state" class="hero-title">正在检测主机…</strong><small class="t3">远程直连地址 · 填入串流软件</small></div>
+      <div>
+       <div class="hero-title-line"><strong id="ps5-state" class="hero-title">正在检测主机…</strong><span id="ps5-lan-tag" class="badge-soft" hidden></span></div>
+       <small id="hero-addr-hint" class="t3">远程直连地址 · 直接填入串流软件</small>
+      </div>
      </div>
      <button class="link-btn" type="button" data-tab="settings">主机设置 <svg class="icon xs"><use href="#i-chevron"/></svg></button>
     </div>
     <div class="hero-ip-row">
-     <code id="host-ip" class="hero-ip">正在读取…</code>
-     <button id="copy-ip" class="btn-primary sm copy-btn" type="button" disabled><svg class="icon sm"><use href="#i-copy"/></svg><span>复制 IPv6</span></button>
+     <div class="hero-primary-val">
+      <code id="host-primary" class="hero-ip">正在读取…</code>
+      <span id="hero-ddns-badge" class="ddns-live-pill" hidden>自动同步</span>
+     </div>
+     <button id="copy-primary" class="btn-primary sm copy-btn" type="button" disabled><svg class="icon sm"><use href="#i-copy"/></svg><span>复制地址</span></button>
     </div>
-    <div id="hero-ddns-row" class="hero-ddns-row" hidden>
-     <div class="hero-ddns-left">
-      <span class="sq sq-teal sq-mini"><svg class="icon xs"><use href="#i-globe"/></svg></span>
-      <div class="hero-ddns-meta">
-       <span class="t3">动态域名 · 运营商换 IPv6 自动跟随</span>
-       <code id="hero-ddns-domain" class="hero-ddns-code">—</code>
-      </div>
-     </div>
-     <div class="row-actions">
-      <span id="hero-ddns-badge" class="badge-soft">—</span>
-      <button id="copy-ddns" class="btn-subtle sm copy-btn" type="button"><svg class="icon xs"><use href="#i-copy"/></svg><span>复制域名</span></button>
-     </div>
+    <div id="hero-fallback-row" class="hero-fallback-row" hidden>
+     <span class="t3">当前指向公网 IPv6：</span>
+     <code id="host-ip" class="hero-fallback-ip">—</code>
+     <button id="copy-ip" class="link-btn fallback-copy" type="button">复制备用 IPv6</button>
     </div>
     <div class="hero-foot">
      <div class="status-inline"><span id="conn-dot" class="dot pulse"></span><strong id="connection-title" class="t1-sm">正在读取连接状态</strong><span id="connection-detail" class="t3"></span></div>
@@ -394,21 +392,18 @@
    <div class="section-label">高级功能 · 动态域名（DDNS）</div>
    <section id="ddns-card" class="panel grouped">
     <div class="g-row">
-     <div class="g-lead"><span class="sq sq-teal"><svg class="icon sm"><use href="#i-globe"/></svg></span><div class="g-main"><strong>ddns-go 自动域名解析 <span id="ddns-version" class="badge-soft inline-badge" hidden></span></strong><small id="ddns-summary">读取中…</small></div></div>
+     <div class="g-lead"><span class="sq sq-teal"><svg class="icon sm"><use href="#i-globe"/></svg></span><div class="g-main"><div class="ddns-title-line"><strong>ddns-go 自动域名解析</strong><span id="ddns-version" class="badge-soft" hidden></span></div><small id="ddns-summary">读取中…</small></div></div>
      <div class="row-actions">
       <button id="ddns-refresh" class="ghost-icon" type="button" aria-label="刷新动态域名状态"><svg class="icon sm"><use href="#i-refresh"/></svg></button>
       <input id="ddns-enabled" class="ios-switch" type="checkbox" aria-label="开启 ddns-go 自动同步">
      </div>
     </div>
-    <div id="ddns-status-row" class="g-row stack-sm" hidden>
-     <div class="status-inline">
-      <span id="ddns-dot" class="dot"></span>
-      <div class="g-main">
-       <strong id="ddns-sync-msg">—</strong>
-       <small id="ddns-dns-detail" class="mono-sm">—</small>
-      </div>
+    <div id="ddns-status-row" class="g-row stack-sm ddns-status-row" hidden>
+     <div class="ddns-status-info">
+      <div class="ddns-status-title"><span id="ddns-dot" class="dot"></span><strong id="ddns-sync-msg">—</strong></div>
+      <small id="ddns-dns-detail" class="mono-sm">—</small>
      </div>
-     <div class="row-actions">
+     <div class="ddns-status-actions">
       <button id="ddns-copy-domain" class="btn-subtle sm" type="button" hidden>复制域名</button>
       <button id="ddns-sync-btn" class="btn-subtle sm" type="button">立即同步</button>
      </div>
