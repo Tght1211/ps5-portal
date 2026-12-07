@@ -1,0 +1,27 @@
+# Python & virtualenvs
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# macOS
+.DS_Store
+
+# Personal runtime state, credentials & logs (NEVER commit)
+config.json
+direct.json
+devices.json
+console-settings.json
+console-watch-state.json
+address-change.json
+network-health-settings.json
+network-health-state.json
+usage-history.json
+*.sqlite3
+*.db
+*.log
+*.lock
+*.bak*
+*.before-*
+.env
+.env.*

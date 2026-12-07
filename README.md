@@ -1,0 +1,67 @@
+# PS5 Portal · Skill + Web 一体化远程串流管理与诊断平台
+
+面向 **PS5 Remote Play（公网 IPv6 直连 / 家中 Mac 转发）** 的轻量级 **Skill + Web** 管理平台，整合了 **Web 控制台**、**macOS `sing-box` IPv6 转发守护脚本** 与 **跨平台 `ipv6-stream-doctor` 串流网络医生**，全面替代笨重的本地桌面 App。
+
+---
+
+## 核心特性
+
+- **Web 控制台（`portal/`）**：
+  - **实时总览**：当前公网 IPv6 一键复制、前缀变更提醒、PS5 在线与可达性、今日游玩时间轴与本周节奏图。
+  - **串流网络体检（内置 Stream Doctor）**：在网页端一键并发实测家里 Wi-Fi 信号/信道、网关第一跳、公网 IPv6 基准与 PS5 内网延迟/丢包。
+  - **宽带与线路测速**：动态识别当前默认出口网卡（兼容 `en0` 有线与 `en1` Wi-Fi 共享），支持国内直连测速、Cloudflare 采样与浏览器端测速，并自动生成串流码率建议。
+  - **主机管理**：同时扫描主局域网（`192.168.12.0/24`）与 macOS 互联网共享网桥（`192.168.2.0/24`），支持 PS5 设备 ID 校验与 30 秒自动跟随切换。
+  - **公网 IPv6 访问控制**：支持「开放模式」与「IPv6 白名单模式」一键切换及设备增删，并支持最近 60 条转发事件日志查看与网页账号安全改密。
+- **统一 Agent Skill（`skills/ps5-portal/`）**：
+  - `ps5_ctl.py`：零第三方依赖 CLI，支持 AI Agent 一句话查询全量状态、切白名单、扫 PS5、触发测速、瘦身日志、重启 Web 服务。
+  - `stream_doctor.py`：跨平台（macOS + Windows）零依赖网络诊断与 60fps UDP 满载压测引擎，支持单端体检、双端二分法归因、iPad/iPhone AWDL 抖动定位与一键打包同步。
+- **代码与个人状态彻底分离**：
+  - 本仓库只存纯净源码与 Skill，不含任何账号密码、公网 IPv6、主机 ID、SQLite 数据库或运行日志；所有个人运行时状态均保存在本机 `~/Library/Application Support/local.console-remote.ps5-*`。
+
+---
+
+## 目录结构
+
+```text
+ps5-portal/
+├── portal/                       # Flask Web 后端 + 响应式暗色前端 SPA
+│   ├── portal.py
+│   ├── requirements.txt
+│   └── static/
+├── relay/                        # macOS sing-box 转发管理、IPv6 跟随、健康监测与日志自动瘦身
+├── skills/
+│   └── ps5-portal/               # 统一 AI Agent Skill（管理 + ipv6-stream-doctor）
+│       ├── SKILL.md
+│       ├── references/platform-tuning-guide.md
+│       └── scripts/{ps5_ctl.py,stream_doctor.py}
+└── scripts/
+    ├── install-skills.sh         # 软链安装 Skill 到 ~/.agents / ~/.claude / ~/.codex
+    └── deploy-local.sh           # 同步代码到本地运行目录并重启 ps5-portal（保留个人数据）
+```
+
+---
+
+## 快速使用
+
+### 1. 安装 Agent Skill（软链模式）
+```bash
+bash scripts/install-skills.sh
+```
+
+### 2. 部署更新到本地运行中的 `ps5-portal`
+```bash
+bash scripts/deploy-local.sh
+```
+
+### 3. 常用 CLI 示例
+```bash
+# 查看 PS5 转发、公网 IPv6、白名单、测速与日志全量状态
+python3 skills/ps5-portal/scripts/ps5_ctl.py status
+
+# 一键体检家里网络与 PS5 内网延迟
+python3 skills/ps5-portal/scripts/stream_doctor.py local --scan-lan --check-uplink
+python3 skills/ps5-portal/scripts/stream_doctor.py diagnose --target 192.168.2.12
+
+# 启动 60fps UDP 串流压测探针服务端（供异地电脑跨网压测）
+python3 skills/ps5-portal/scripts/stream_doctor.py server --port 9309 --duration 600
+```
