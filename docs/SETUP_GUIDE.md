@@ -1,6 +1,6 @@
-# PS5 Portal 从零上手完整指南（IPv6 直连 · PXPlay / Chiaki-ng）
+# PS5 Portal 从零上手完整指南（IPv6 直连 · Console Remote / PXPlay / Chiaki-ng）
 
-本指南面向**刚拿到本项目的 Mac 用户**，按顺序走完下面 6 步，即可把家里 Mac 变成一台 7×24 自动跟随公网 IPv6 与 PS5 内网地址的远程串流转发网关，并在异地用 **PXPlay（原 PSPlay）** 或 **Chiaki-ng** 丝滑直连 PS5。
+本指南面向**刚拿到本项目的 Mac 用户**，按顺序走完下面 6 步，即可把家里 Mac 变成一台 7×24 自动跟随公网 IPv6 与 PS5 内网地址的远程串流转发网关，并在异地用 **Console Remote**、**PXPlay（原 PSPlay）** 或 **Chiaki-ng** 丝滑直连 PS5。
 
 > **为什么需要家里这台 Mac 做转发？**
 > 1. 索尼 PS5 自身不支持公网 IPv6 远程直连（PS5 仅用 IPv4 做 Remote Play 通信）；
@@ -93,17 +93,17 @@ bash scripts/bootstrap-macos.sh --with-ddns
 
 ---
 
-## 第 4 步：串流客户端怎么填（PXPlay / Chiaki-ng）
+## 第 4 步：串流客户端怎么填（Console Remote / PXPlay / Chiaki-ng）
 
 > **为什么不用索尼官方 PS Remote Play App？**
-> 索尼官方 App 不允许手动输入自定义 IPv6 或动态域名，往往会强制绕行索尼海外中继服务器或因 NAT 类型直接连不上。**PXPlay** 与 **Chiaki-ng** 支持手动填入公网 IPv6 / 动态域名直连，延迟更低、画质与码率可控，且支持任意手柄。
+> 索尼官方 App 不允许手动输入自定义 IPv6 或动态域名，往往会强制绕行索尼海外中继服务器或因 NAT 类型直接连不上。**Console Remote**、**PXPlay** 与 **Chiaki-ng** 支持手动填入公网 IPv6 / 动态域名直连，延迟更低、画质与码率可控，且支持任意手柄。
 
-### 方案 A：PXPlay（原 PSPlay，推荐手机 / iPad / Mac / Windows）
+### 方案 A：Console Remote / PXPlay（原 PSPlay，推荐 iOS / iPadOS / Android / macOS / Windows）
 
 #### 1. 首次配对注册（必须与 PS5 在同一局域网，只需做一次）
 1. 在 PS5 上进入 `设定 → 系统 → 远程游玩 → 关联设备`，屏幕上会出现一个 **8 位数字配对码**（有效期 5 分钟）。
-2. 打开 PXPlay → **注册 PS5（Register PS5）**：
-   - 填入你的 PSN Account ID（PXPlay 内置登录获取按钮，自动读取，**不需要记明文密码**）；
+2. 打开 **Console Remote** 或 **PXPlay** → **注册 PS5（Register PS5）**：
+   - 填入你的 PSN Account ID（客户端内置登录获取按钮，自动读取，**不需要记明文密码**）；
    - 输入刚才 PS5 屏幕上的 **8 位配对码** → 点注册完成。
 3. 局域网先试连一次确认画面正常，以后就算带着设备去外地也**再也不用重新配对**。
 
@@ -111,7 +111,7 @@ bash scripts/bootstrap-macos.sh --with-ddns
 1. 打开 `ps5-portal` 网页（`http://127.0.0.1:8785/` 或你的公网网页入口），在 **概览页** 点蓝色按钮复制连接地址：
    - 如果启用了 DDNS：复制固定域名（如 `ps5-v6.example.com`，**强烈推荐**）；
    - 如果未启用 DDNS：复制公网 IPv6（如 `240e:xxxx:...`）。
-2. 打开 PXPlay → 选择 **远程连接（Remote Connect）** → 选择 **手动远程连接（Manual Remote Connection）**：
+2. 打开 **Console Remote / PXPlay** → 选择 **远程连接（Remote Connect）** → 选择 **手动远程连接（Manual Remote Connection / 自定义主机）**：
    - **IP 地址 / 主机名**：直接粘贴刚才复制的 **固定域名** 或 **公网 IPv6**（无需加 `http://`，无需加端口号）；
    - 点连接即可自动唤醒待机中的 PS5 并建立直连串流！
 
