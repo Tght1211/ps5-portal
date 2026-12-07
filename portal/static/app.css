@@ -147,7 +147,7 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .btn-subtle:hover:not(:disabled) { background: rgba(255, 255, 255, 0.14); }
 .btn-danger { background: rgba(255, 69, 58, 0.14); color: var(--red); }
 .btn-danger:hover:not(:disabled) { background: rgba(255, 69, 58, 0.22); }
-.sm { min-height: 34px; padding: 0 14px; font-size: 13px; }
+.btn-white.sm, .btn-subtle.sm, .btn-danger.sm { min-height: 34px; padding: 0 14px; font-size: 13px; }
 .full { width: 100%; }
 
 .link-btn {
@@ -289,9 +289,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   gap: 12px;
   padding-top: 14px;
   border-top: 1px solid var(--line);
+  margin-top: auto;
 }
 .row-actions { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-.two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: start; }
+.two-col { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; align-items: stretch; }
+.two-col > .panel { display: flex; flex-direction: column; height: 100%; }
+.two-col > .panel > .bars { flex: 1; min-height: 176px; }
+.two-col > .panel > .row-actions:last-child,
+.two-col > .panel > button[type="submit"]:last-child { margin-top: auto; }
 
 /* Notice bar */
 .notice-bar {
@@ -574,14 +579,14 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 .event-list { max-height: 290px; overflow-y: auto; display: grid; }
 .event-row {
   display: grid;
-  grid-template-columns: 98px 66px minmax(0, 1fr);
+  grid-template-columns: 128px 68px minmax(0, 1fr);
   align-items: baseline;
   gap: 12px;
   padding: 9px 0;
   font: 12px/1.5 var(--mono);
 }
 .event-row + .event-row { border-top: 1px solid var(--line); }
-.ev-time { color: var(--t3); }
+.ev-time { color: var(--t3); white-space: nowrap; font-variant-numeric: tabular-nums; }
 .ev-kind { font-family: var(--font); font-weight: 600; font-size: 12px; color: var(--t2); }
 .ev-kind.good { color: var(--green); }
 .ev-kind.bad { color: var(--red); }
