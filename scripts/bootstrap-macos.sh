@@ -272,6 +272,6 @@ fi
 
 echo
 echo "安装与启动完成！接下来请按顺序完成："
-echo "  1. 浏览器打开 http://127.0.0.1:8785/（查看右上角「? 连接指南」了解 PS5 / PXPlay / Chiaki-ng 填法）"
+echo "  1. 浏览器打开 http://127.0.0.1:8785/（查看右上角「? 连接指南」了解 PS5 与 Console Remote 填法）"
 echo "  2. 如需给 AI Agent 安装本 Skill，运行: bash scripts/install-skills.sh"
 echo "  3. 完整图文/排障指南见: docs/SETUP_GUIDE.md"

@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>PS5 Portal</title>
 <link rel="icon" href="/assets/icon.svg">
-<link rel="stylesheet" href="/assets/app.css?v=20261208-apple15">
-<script src="/assets/app.js?v=20261208-apple15" defer></script>
+<link rel="stylesheet" href="/assets/app.css?v=20261208-apple16">
+<script src="/assets/app.js?v=20261208-apple16" defer></script>
 </head>
 <body>
 <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -623,7 +623,7 @@
    <div class="modal-head">
     <div>
      <h2 id="guide-title">连接与配置指南</h2>
-     <p class="t3">首次配对、PXPlay / Chiaki-ng 填写方法与 IPv6 排查</p>
+     <p class="t3">首次配对、Console Remote 填写方法与 IPv6 排查</p>
     </div>
     <button id="guide-close" class="ghost-icon" type="button" aria-label="关闭指南"><svg class="icon"><use href="#i-close"/></svg></button>
    </div>
@@ -637,24 +637,17 @@
    </div>
 
    <div class="seg sm guide-tabs" role="tablist" aria-label="指南分类">
-    <button class="active" data-guide="pxplay" type="button">PXPlay</button>
-    <button data-guide="chiaki" type="button">Chiaki-ng</button>
+    <button class="active" data-guide="console-remote" type="button">Console Remote</button>
     <button data-guide="ps5" type="button">PS5 设置</button>
     <button data-guide="ipv6" type="button">IPv6 排查</button>
    </div>
 
    <div class="modal-body">
-    <div class="guide-pane" data-guide-pane="pxplay">
-     <div class="guide-step"><span class="step-num">1</span><div><strong>首次同局域网配对（只需做一次）</strong><p>手机/iPad 与 PS5 连同一 Wi-Fi → 在 PS5 进入 <code>设定 → 系统 → 远程游玩 → 关联设备</code> 获取 8 位配对码 → 在 PXPlay 点「注册 PS5」登录 PSN 并填入 8 位码完成绑定。</p></div></div>
-     <div class="guide-step"><span class="step-num">2</span><div><strong>异地直连：选「手动远程连接」</strong><p>外出玩时打开 PXPlay → <strong>远程连接 → 手动远程连接（Manual Remote Connection）</strong> → 直接粘贴上方连接地址（无需加 <code>http://</code> 或端口号），即可自动唤醒待机 PS5 并直连。</p></div></div>
-     <div class="guide-step"><span class="step-num">3</span><div><strong>推荐画质与码率参数</strong><p>分辨率 <code>1080p</code> · 帧率 <code>60 FPS</code> · 开启 <code>HEVC (H.265)</code> · 码率模式选手动，当前系统建议：<strong id="guide-rec-pxplay">15,000–20,000 kbps</strong>。</p></div></div>
+    <div class="guide-pane" data-guide-pane="console-remote">
+     <div class="guide-step"><span class="step-num">1</span><div><strong>首次同局域网配对（只需做一次）</strong><p>iPhone / iPad / Mac 与 PS5 连同一局域网 → 在 PS5 进入 <code>设定 → 系统 → 远程游玩 → 关联设备</code> 获取 8 位配对码 → 在 Console Remote 中完成 PS5 注册并验证局域网画面正常。</p></div></div>
+     <div class="guide-step"><span class="step-num">2</span><div><strong>异地直连：手动填入连接地址</strong><p>外出游玩时打开 Console Remote → 选择 <strong>手动远程连接 / 自定义主机</strong> → 直接粘贴上方连接地址（无需加 <code>http://</code> 或端口号），即可自动唤醒待机 PS5 并低延迟直连。</p></div></div>
+     <div class="guide-step"><span class="step-num">3</span><div><strong>推荐画质与码率参数</strong><p>分辨率 <code>1080p</code> · 帧率 <code>60 FPS</code> · 开启 <code>HEVC (H.265)</code> · 码率选手动，当前系统建议：<strong id="guide-rec-bitrate">15,000–20,000 kbps</strong>。</p></div></div>
      <p class="guide-note">提示：不推荐使用索尼官方 PS Remote Play App，因其不支持手动填公网 IPv6 / 动态域名。</p>
-    </div>
-
-    <div class="guide-pane" data-guide-pane="chiaki" hidden>
-     <div class="guide-step"><span class="step-num">1</span><div><strong>首次局域网自动发现与注册</strong><p>Steam Deck / 电脑与 PS5 在同一局域网打开 Chiaki-ng，双击自动发现的 PS5 卡片，输入 PSN Account ID 与 PS5「关联设备」8 位配对码完成注册。</p></div></div>
-     <div class="guide-step"><span class="step-num">2</span><div><strong>添加异地手动主机（Add Manual Host）</strong><p>点右上角 <strong>+</strong> → <strong>Host</strong> 填入上方连接地址（纯域名或纯 IPv6，无需端口）→ <strong>Registered Console</strong> 选择已注册的 PS5 → 保存即可。</p></div></div>
-     <div class="guide-step"><span class="step-num">3</span><div><strong>远程唤醒与解码推荐</strong><p>双击主机卡片时点 <strong>Send Wakeup Packet</strong> 可唤醒待机中的 PS5。编码选 <code>H265</code>，硬件解码按平台选 <code>videotoolbox</code>（Mac）/ <code>vaapi</code>（Steam Deck）/ <code>d3d11va</code>（Windows）。</p></div></div>
     </div>
 
     <div class="guide-pane" data-guide-pane="ps5" hidden>

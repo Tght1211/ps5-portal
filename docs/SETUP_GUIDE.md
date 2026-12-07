@@ -1,6 +1,6 @@
-# PS5 Portal 从零上手完整指南（IPv6 直连 · Console Remote / PXPlay / Chiaki-ng）
+# PS5 Portal 从零上手完整指南（IPv6 直连 · Console Remote）
 
-本指南面向**刚拿到本项目的 Mac 用户**，按顺序走完下面 6 步，即可把家里 Mac 变成一台 7×24 自动跟随公网 IPv6 与 PS5 内网地址的远程串流转发网关，并在异地用 **Console Remote**、**PXPlay（原 PSPlay）** 或 **Chiaki-ng** 丝滑直连 PS5。
+本指南面向**刚拿到本项目的 Mac 用户**，按顺序走完下面 6 步，即可把家里 Mac 变成一台 7×24 自动跟随公网 IPv6 与 PS5 内网地址的远程串流转发网关，并在异地用 **Console Remote** 丝滑直连 PS5。
 
 > **为什么需要家里这台 Mac 做转发？**
 > 1. 索尼 PS5 自身不支持公网 IPv6 远程直连（PS5 仅用 IPv4 做 Remote Play 通信）；
@@ -33,7 +33,7 @@ python3 scripts/preflight-check.py
 
 > **如何确认外网真的能打进你家 Mac？**
 > 1. 手机**关闭 Wi-Fi，切到 5G/4G 流量**（手机流量几乎自带公网 IPv6）；
-> 2. 后面完成第 2–4 步后，直接用手机上的 PXPlay 输入公网 IPv6 / 动态域名测试连入，能连上就说明光猫桥接 + 路由器入站放行全部打通！
+> 2. 后面完成第 2–4 步后，直接用手机/iPad 上的 Console Remote 输入公网 IPv6 / 动态域名测试连入，能连上就说明光猫桥接 + 路由器入站放行全部打通！
 > 3. 也可以运行 `python3 skills/ps5-portal/scripts/stream_doctor.py server --port 9309` 在 Mac 上起探针，用异地电脑跨网直测 60fps UDP 丢包与延迟。
 
 ---
@@ -93,54 +93,31 @@ bash scripts/bootstrap-macos.sh --with-ddns
 
 ---
 
-## 第 4 步：串流客户端怎么填（Console Remote / PXPlay / Chiaki-ng）
+## 第 4 步：Console Remote 客户端怎么填
 
 > **为什么不用索尼官方 PS Remote Play App？**
-> 索尼官方 App 不允许手动输入自定义 IPv6 或动态域名，往往会强制绕行索尼海外中继服务器或因 NAT 类型直接连不上。**Console Remote**、**PXPlay** 与 **Chiaki-ng** 支持手动填入公网 IPv6 / 动态域名直连，延迟更低、画质与码率可控，且支持任意手柄。
+> 索尼官方 App 不允许手动输入自定义 IPv6 或动态域名，往往会强制绕行索尼海外中继服务器或因 NAT 类型直接连不上。**Console Remote** 支持手动填入公网 IPv6 / 动态域名直连，延迟更低、画质与码率可控，且支持任意手柄。
 
-### 方案 A：Console Remote / PXPlay（原 PSPlay，推荐 iOS / iPadOS / Android / macOS / Windows）
-
-#### 1. 首次配对注册（必须与 PS5 在同一局域网，只需做一次）
+### 1. 首次配对注册（必须与 PS5 在同一局域网，只需做一次）
 1. 在 PS5 上进入 `设定 → 系统 → 远程游玩 → 关联设备`，屏幕上会出现一个 **8 位数字配对码**（有效期 5 分钟）。
-2. 打开 **Console Remote** 或 **PXPlay** → **注册 PS5（Register PS5）**：
-   - 填入你的 PSN Account ID（客户端内置登录获取按钮，自动读取，**不需要记明文密码**）；
+2. 打开 **Console Remote** → **注册 PS5**：
+   - 登录 PSN 获取 Account ID（客户端自动读取，**不需要记明文密码**）；
    - 输入刚才 PS5 屏幕上的 **8 位配对码** → 点注册完成。
 3. 局域网先试连一次确认画面正常，以后就算带着设备去外地也**再也不用重新配对**。
 
-#### 2. 异地远程连接填写（核心！）
+### 2. 异地远程连接填写（核心！）
 1. 打开 `ps5-portal` 网页（`http://127.0.0.1:8785/` 或你的公网网页入口），在 **概览页** 点蓝色按钮复制连接地址：
    - 如果启用了 DDNS：复制固定域名（如 `ps5-v6.example.com`，**强烈推荐**）；
    - 如果未启用 DDNS：复制公网 IPv6（如 `240e:xxxx:...`）。
-2. 打开 **Console Remote / PXPlay** → 选择 **远程连接（Remote Connect）** → 选择 **手动远程连接（Manual Remote Connection / 自定义主机）**：
+2. 打开 **Console Remote** → 选择 **手动远程连接 / 自定义主机**：
    - **IP 地址 / 主机名**：直接粘贴刚才复制的 **固定域名** 或 **公网 IPv6**（无需加 `http://`，无需加端口号）；
    - 点连接即可自动唤醒待机中的 PS5 并建立直连串流！
 
-#### 3. PXPlay 推荐串流参数
+### 3. Console Remote 推荐串流参数
 - **分辨率**：`1080p`（手机小屏或弱网可改 `720p`）
 - **帧率**：`60 FPS`
 - **视频编码**：开启 **HEVC (H.265)**（同画质下比 H.264 省约 30% 上行带宽）
-- **码率模式**：改为 **手动（Manual）**，数值直接参考 `ps5-portal`「设置 → 串流码率与参数 → 系统建议」（例如家宽实测上行 35 Mbps 时，建议设 `15,000`–`20,000 kbps`，保留余量防晚高峰丢包）
-
----
-
-### 方案 B：Chiaki-ng（免费开源，推荐 Steam Deck / Windows / macOS / Linux）
-
-#### 1. 首次局域网注册（只需做一次）
-1. 与 PS5 连入同一局域网，打开 Chiaki-ng，界面会自动扫出局域网内的 PS5 卡片。
-2. 双击该卡片 → 登录 PSN（或填入 Base64 Account ID）并输入 PS5「关联设备」显示的 **8 位 PIN 码** 完成注册。
-
-#### 2. 添加异地远程主机（Manual Host）
-1. 点击 Chiaki-ng 右上角 **`+`（Add Manual Host）**：
-   - **Host**：填写 `ps5-portal` 概览页复制的 **动态域名**（如 `ps5-v6.example.com`）或 **公网 IPv6**（纯地址即可，如提示格式错误可尝试不带方括号；无需写端口）；
-   - **Registered Console**：下拉选择刚才在局域网配对好的那台 PS5。
-2. 保存后，异地打开 Chiaki-ng 直接双击这个手动主机卡片：
-   - 如果 PS5 处于待机状态，Chiaki-ng 会自动询问 **Send Wakeup Packet**，点确认即可远程开机并自动连入。
-
-#### 3. Chiaki-ng 推荐参数
-- **Resolution / FPS**：`1080p` / `60`
-- **Codec**：`H265`（Steam Deck / Apple Silicon / 现代核显均支持硬解）
-- **Bitrate**：参考 `ps5-portal` 建议码率（如 `15000`–`20000`）
-- **Hardware Decoder**：macOS 选 `videotoolbox`，Steam Deck / Linux 选 `vaapi`，Windows 选 `d3d11va` / `dxva2`
+- **码率模式**：改为 **手动（Manual）**，数值直接参考 `ps5-portal`「设置 → 系统建议码率」（例如家宽实测上行 35 Mbps 时，建议设 `15,000`–`20,000 kbps`，保留余量防晚高峰丢包）
 
 ---
 

@@ -26,7 +26,7 @@ description: >-
    ```bash
    python3 "<SKILL_DIR>/scripts/ps5_ctl.py" preflight
    ```
-   - 完整的从零部署（光猫桥接、一键安装 `scripts/bootstrap-macos.sh`、PS5 设置、PXPlay / Chiaki-ng 填写方法）见仓库文档 `docs/SETUP_GUIDE.md`。
+   - 完整的从零部署（光猫桥接、一键安装 `scripts/bootstrap-macos.sh`、PS5 设置、Console Remote 填写方法）见仓库文档 `docs/SETUP_GUIDE.md`。
 1. **一键查看全量状态（转发、公网 IPv6、PS5 目标、白名单、最新测速、日志体积、Web 存活）**
    ```bash
    python3 "<SKILL_DIR>/scripts/ps5_ctl.py" status

@@ -534,7 +534,7 @@ function renderSchedule(id, data, compact) {
     const title = document.createElement('strong');
     title.textContent = data.seconds == null ? '这一天尚未记录' : (isToday ? '今日暂未开始远程游玩' : '当日无远程游玩记录');
     const sub = document.createElement('small');
-    sub.textContent = isToday ? '随时可在 PXPlay / Chiaki-ng 中唤醒待机 PS5 开玩' : '可切换其他日期查看历史场次';
+    sub.textContent = isToday ? '随时可在 Console Remote 中唤醒待机 PS5 开玩' : '可切换其他日期查看历史场次';
     card.append(ico, title, sub);
     if (compact && isToday) {
       const btn = document.createElement('button');
@@ -1356,18 +1356,18 @@ function refreshGuideContent() {
   $('guide-copy-addr').disabled = !addr;
   const advice = dashboard?.recommendation;
   if (advice?.bitrateKbps) {
-    text('guide-rec-pxplay', `${advice.bitrateKbps.toLocaleString()} kbps（${advice.resolution || '1080p'} / ${advice.fps || 60} FPS）`);
+    text('guide-rec-bitrate', `${advice.bitrateKbps.toLocaleString()} kbps（${advice.resolution || '1080p'} / ${advice.fps || 60} FPS）`);
   }
 }
 
-function openGuide(pane = 'pxplay') {
+function openGuide(pane = 'console-remote') {
   refreshGuideContent();
   document.querySelectorAll('[data-guide]').forEach(b => b.classList.toggle('active', b.dataset.guide === pane));
   document.querySelectorAll('[data-guide-pane]').forEach(p => { p.hidden = p.dataset.guidePane !== pane; });
   $('guide-modal').hidden = false;
 }
 
-$('guide-open').onclick = () => openGuide('pxplay');
+$('guide-open').onclick = () => openGuide('console-remote');
 $('guide-close').onclick = () => { $('guide-modal').hidden = true; };
 $('guide-modal').onclick = e => { if (e.target === $('guide-modal')) $('guide-modal').hidden = true; };
 document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('guide-modal').hidden) $('guide-modal').hidden = true; });

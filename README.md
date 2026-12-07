@@ -2,12 +2,12 @@
 
 # 🎮 PS5 Portal
 
-**专为 Console Remote & PXPlay（原 PSPlay）打造的异地公网 IPv6 直连 PS5 远程游玩网关与管理台**
+**专为 Console Remote 打造的异地公网 IPv6 直连 PS5 远程游玩网关与管理台**
 
 *Skill + Web 一体化 · 零公网 IPv4 依赖 · 自动跟随 IPv6 与 PS5 · 内置 `ddns-go` 动态域名 & 跨平台串流网络医生*
 
 [![Platform](https://img.shields.io/badge/macOS-Home%20Host-0071e3?style=flat-square&logo=apple&logoColor=white)](#快速上手)
-[![Clients](https://img.shields.io/badge/Clients-Console%20Remote%20%7C%20PXPlay%20%7C%20Chiaki--ng-16a34a?style=flat-square)](#客户端连接配置console-remote--pxplay--chiaki-ng)
+[![Clients](https://img.shields.io/badge/Client-Console%20Remote-16a34a?style=flat-square)](#console-remote-连接配置)
 [![IPv6](https://img.shields.io/badge/Network-IPv6%20Direct%20Relay-5e5ce6?style=flat-square)](#系统架构)
 [![DDNS](https://img.shields.io/badge/DDNS-ddns--go%20Integrated-0891b2?style=flat-square)](#可选内置-ddns-go-动态域名)
 [![License](https://img.shields.io/badge/License-MIT-64748b?style=flat-square)](LICENSE)
@@ -22,7 +22,7 @@
 
 ## ✨ 为什么做这个项目？
 
-在国内家宽普遍没有公网 IPv4、但**几乎 100% 原生分配公网 IPv6** 的环境下，用 **Console Remote**、**PXPlay（原 PSPlay）** 或 **Chiaki-ng** 异地低延迟直连家里 PS5，长期面临 4 个核心痛点：
+在国内家宽普遍没有公网 IPv4、但**几乎 100% 原生分配公网 IPv6** 的环境下，用 **Console Remote** 异地低延迟直连家里 PS5，长期面临 4 个核心痛点：
 
 | 痛点 | PS5 Portal 的解决方案 |
 | --- | --- |
@@ -67,7 +67,7 @@
 ```mermaid
 flowchart LR
   subgraph Remote["异地串流客户端（5G/4G 或 IPv6 Wi-Fi）"]
-    CR["Console Remote / PXPlay / Chiaki-ng"]
+    CR["Console Remote"]
   end
 
   subgraph DNS["可选动态域名（ddns-go）"]
@@ -98,7 +98,7 @@ flowchart LR
 
 ## 🚀 核心特性
 
-- **🎯 专为 Console Remote / PXPlay / Chiaki-ng 优化**
+- **🎯 专为 Console Remote 深度打造**
   - 内置网页右上角 **`? 连接与配置指南`** 弹窗，自动嵌入你当前生效的动态域名 / 公网 IPv6 与推荐码率，一步步指引首次局域网 PIN 配对与异地手动直连。
 - **🌐 可选内置 `ddns-go` 动态域名**
   - 支持火山引擎 TrafficRoute、阿里云、腾讯云、DNSPod、Cloudflare、华为云等 13 家主流 DNS 服务商；
@@ -153,15 +153,17 @@ bash scripts/install-skills.sh
 
 ---
 
-## 📱 客户端连接配置（Console Remote / PXPlay / Chiaki-ng）
+## 📱 Console Remote 连接配置
 
-> **首次配对提醒**：无论使用 Console Remote、PXPlay 还是 Chiaki-ng，首次注册 PS5（输入 PS5「关联设备」8 位配对码）都需要与 PS5 在同一局域网完成；配对一次后，以后异地直连**无需重新配对**。
+> **首次配对提醒**：首次在 **Console Remote** 中注册 PS5（输入 PS5「关联设备」8 位配对码）需要与 PS5 处于同一局域网；完成一次配对后，以后异地直连**无需重新配对**。
 
-| 客户端 | 适用平台 | 异地直连地址填法 | 推荐画质与参数 |
-| --- | --- | --- | --- |
-| **Console Remote** | iOS / iPadOS / macOS | 打开手动远程连接 / 自定义主机，直接粘贴 `ps5-portal` 概览页复制的 **固定动态域名**（推荐）或 **公网 IPv6**（无需端口与协议头） | `1080p` · `60 FPS` · `HEVC (H.265)` · 手动码率对齐面板建议值 |
-| **PXPlay（原 PSPlay）** | iOS / Android / Mac / Windows / Linux | 进入 **Remote Connect → Manual Remote Connection**，粘贴固定域名或公网 IPv6 即可自动唤醒并直连 | `1080p` · `60 FPS` · 开启 `HEVC` · 码率设为手动（如 `15,000–20,000 kbps`） |
-| **Chiaki-ng** | Steam Deck / Windows / macOS / Linux | 点右上角 **`+` (Add Manual Host)**，**Host** 填固定域名或公网 IPv6，选择已注册主机 | `1080p` · `60 FPS` · `H265` · 开启平台硬解（VideoToolbox / VAAPI / D3D11VA） |
+1. **首次局域网配对（只需一次）**：在 PS5 进入 `设定 → 系统 → 远程游玩 → 关联设备` 获取 8 位配对码，在 Console Remote 中完成主机注册并验证局域网画面正常。
+2. **异地远程直连填写**：
+   - 打开本机 `ps5-portal` 网页（或你的公网网页入口），在 **概览页** 点蓝色按钮复制连接地址——优先复制 **固定动态域名**（如 `ps5-home.example.com`），未开启 DDNS 时复制 **公网 IPv6**；
+   - 在 **Console Remote** 中选择手动远程连接 / 填入自定义主机地址，直接粘贴该域名或公网 IPv6（无需 `http://` 和端口），即可自动唤醒待机 PS5 并低延迟直连。
+3. **推荐画质与码率参数**：
+   - 分辨率 `1080p` · 帧率 `60 FPS` · 开启 `HEVC (H.265)`；
+   - 码率参考面板「设置 → 系统建议码率」（基于家里实测上行自动留出 40% 安全余量，通常 `15,000–20,000 kbps` 兼顾清晰度与抗抖动）。
 
 > 💡 **异地网络提示**：手机 5G/4G 流量几乎 100% 原生支持公网 IPv6，外出最省心；如果酒店/公司 Wi-Fi 只有纯 IPv4 导致超时，切手机热点即可秒连。
 
