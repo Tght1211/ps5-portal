@@ -22,6 +22,11 @@ description: >-
 
 所有管理操作均通过 [ps5_ctl.py](./scripts/ps5_ctl.py) 读写本地运行时目录（默认 `~/Library/Application Support/local.console-remote.ps5-ipv6` 与 `ps5-portal`，可通过 `PS5_RELAY_DIR` / `PS5_PORTAL_DIR` 覆盖）：
 
+0. **新手从零开箱自检（检测 Mac 公网 IPv6、光猫桥接/双层 NAT 痕迹、局域网 PS5 与组件状态）**
+   ```bash
+   python3 "<SKILL_DIR>/scripts/ps5_ctl.py" preflight
+   ```
+   - 完整的从零部署（光猫桥接、一键安装 `scripts/bootstrap-macos.sh`、PS5 设置、PXPlay / Chiaki-ng 填写方法）见仓库文档 `docs/SETUP_GUIDE.md`。
 1. **一键查看全量状态（转发、公网 IPv6、PS5 目标、白名单、最新测速、日志体积、Web 存活）**
    ```bash
    python3 "<SKILL_DIR>/scripts/ps5_ctl.py" status
@@ -70,7 +75,7 @@ description: >-
    python3 "<SKILL_DIR>/scripts/stream_doctor.py" local --scan-lan --check-uplink --json
    ```
    - ⚠️ 若本机开启了系统 HTTP/SOCKS 代理，`networkQuality` 可能绑定 `lo0` 走代理导致延迟偏高；此时优先结合 `ps5_ctl.py speed`（内置 `speedtest-go` 绕代理直连国内节点）或直连压测交叉验证。
-   - 已知 PS5 内网 IP（如 `192.168.2.12`）时，直接跑高密度并发对比：
+   - 已知 PS5 内网 IP（如 `192.168.1.50`）时，直接跑高密度并发对比：
      ```bash
      python3 "<SKILL_DIR>/scripts/stream_doctor.py" diagnose --target <PS5内网IP> --json
      ```

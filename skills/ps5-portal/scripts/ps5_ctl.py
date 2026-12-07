@@ -233,6 +233,18 @@ def cmd_ddns(args):
         _print_json(ddns_manager.save_config({"enabled": False}, relay_dir))
 
 
+def cmd_preflight(args):
+    script = SCRIPT_DIR.parent.parent.parent / "scripts" / "preflight-check.py"
+    if not script.is_file():
+        raise SystemExit(f"preflight-check.py not found at {script}")
+    cmd = [sys.executable, "-B", str(script)]
+    if args.json:
+        cmd.append("--json")
+    if args.skip_ps5_scan:
+        cmd.append("--skip-ps5-scan")
+    raise SystemExit(subprocess.call(cmd))
+
+
 def cmd_doctor(args):
     if not STREAM_DOCTOR.is_file():
         raise SystemExit(f"stream_doctor.py not found at {STREAM_DOCTOR}")
@@ -301,6 +313,11 @@ def build_parser():
     dsub.add_parser("status").set_defaults(func=cmd_ddns)
     dsub.add_parser("sync").set_defaults(func=cmd_ddns)
     dsub.add_parser("stop").set_defaults(func=cmd_ddns)
+
+    p_pre = sub.add_parser("preflight", help="Run IPv6, gateway bridge, and PS5 setup pre-flight check")
+    p_pre.add_argument("--json", action="store_true")
+    p_pre.add_argument("--skip-ps5-scan", action="store_true")
+    p_pre.set_defaults(func=cmd_preflight)
 
     p_doc = sub.add_parser("doctor", help="Forward directly to integrated stream_doctor.py")
     p_doc.add_argument("doctor_args", nargs=argparse.REMAINDER)

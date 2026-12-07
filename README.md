@@ -26,7 +26,9 @@
 
 ```text
 ps5-portal/
-├── portal/                       # Flask Web 后端 + Apple 浅/深色双主题响应式前端 SPA
+├── docs/
+│   └── SETUP_GUIDE.md            # 从零上手保姆级指南（IPv6/光猫桥接、PS5设置、PXPlay/Chiaki-ng 填法）
+├── portal/                       # Flask Web 后端 + Apple 浅/深色双主题响应式前端 SPA（内置连接指南弹窗）
 │   ├── portal.py
 │   ├── requirements.txt
 │   └── static/
@@ -37,6 +39,8 @@ ps5-portal/
 │       ├── references/platform-tuning-guide.md
 │       └── scripts/{ps5_ctl.py,stream_doctor.py}
 └── scripts/
+    ├── preflight-check.py        # 开箱自检：Mac 公网 IPv6、外网直连、光猫双层 NAT 检测与 PS5 发现
+    ├── bootstrap-macos.sh        # 零基础一键初始化安装与启动全部 macOS LaunchAgents
     ├── install-skills.sh         # 软链安装 Skill 到 ~/.agents / ~/.claude / ~/.codex
     ├── install-ddns-go.sh        # 可选：安装官方最新版 ddns-go 到本地运行目录
     └── deploy-local.sh           # 同步代码到本地运行目录并重启 ps5-portal（保留个人数据）
@@ -44,23 +48,27 @@ ps5-portal/
 
 ---
 
-## 快速使用
+## 快速上手（新手推荐先读 [完整配置指南](docs/SETUP_GUIDE.md)）
 
-### 1. 安装 Agent Skill（软链模式）
+### 1. 开箱自检（检测 Mac 公网 IPv6、光猫桥接与局域网 PS5）
 ```bash
-bash scripts/install-skills.sh
+python3 scripts/preflight-check.py
 ```
 
-### 2. 部署更新到本地运行中的 `ps5-portal`
+### 2. 从零一键初始化并启动（已部署用户可直接用 `deploy-local.sh` 更新）
+```bash
+# 一键安装 sing-box + ddns-go + Python 环境 + 初始化账号与后台 LaunchAgents
+bash scripts/bootstrap-macos.sh --with-ddns
+
+# 安装 Agent Skill（软链模式）
+bash scripts/install-skills.sh
+```
+启动后访问 `http://127.0.0.1:8785/`，点击右上角 **「? 连接指南」** 可直接查看 PS5 设置、PXPlay / Chiaki-ng 逐项填法并一键复制当前连接地址。
+
+### 3. 日常更新部署到本地（保留个人账号与历史数据）
 ```bash
 bash scripts/deploy-local.sh
 ```
-
-### 3. 可选：安装 `ddns-go` 动态域名组件
-```bash
-bash scripts/install-ddns-go.sh
-```
-安装后进入网页 **设置 → 高级功能 · 动态域名（DDNS）** 配置子域名与 DNS 服务商凭据即可。
 
 ### 4. 常用 CLI 示例
 ```bash

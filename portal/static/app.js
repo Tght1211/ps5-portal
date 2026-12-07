@@ -136,6 +136,7 @@ function signedOut() {
   setPasswordVisible(false);
   clearTimeout(toastTimer);
   $('toast').hidden = true;
+  $('guide-modal').hidden = true;
   $('shell').hidden = true;
   $('login').hidden = false;
   initializedSettings = false;
@@ -1191,6 +1192,48 @@ function setPasswordVisible(visible) {
   $('toggle-password').setAttribute('aria-pressed', String(visible));
   $('toggle-password').querySelector('use').setAttribute('href', visible ? '#i-eye-off' : '#i-eye');
 }
+
+/* Connection Guide Modal */
+function refreshGuideContent() {
+  const ddns = dashboard?.ddns;
+  const useDdns = Boolean(ddns && ddns.enabled && ddns.domain);
+  const addr = useDdns ? ddns.domain : (dashboard?.relay?.host || '');
+  text('guide-addr-label', useDdns ? '当前推荐连接地址（固定动态域名）' : '当前连接地址（公网 IPv6）');
+  text('guide-addr-val', addr || '暂未取得连接地址');
+  $('guide-copy-addr').disabled = !addr;
+  const advice = dashboard?.recommendation;
+  if (advice?.bitrateKbps) {
+    text('guide-rec-pxplay', `${advice.bitrateKbps.toLocaleString()} kbps（${advice.resolution || '1080p'} / ${advice.fps || 60} FPS）`);
+  }
+}
+
+function openGuide(pane = 'pxplay') {
+  refreshGuideContent();
+  document.querySelectorAll('[data-guide]').forEach(b => b.classList.toggle('active', b.dataset.guide === pane));
+  document.querySelectorAll('[data-guide-pane]').forEach(p => { p.hidden = p.dataset.guidePane !== pane; });
+  $('guide-modal').hidden = false;
+}
+
+$('guide-open').onclick = () => openGuide('pxplay');
+$('guide-close').onclick = () => { $('guide-modal').hidden = true; };
+$('guide-modal').onclick = e => { if (e.target === $('guide-modal')) $('guide-modal').hidden = true; };
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && !$('guide-modal').hidden) $('guide-modal').hidden = true; });
+document.querySelectorAll('[data-guide]').forEach(btn => {
+  btn.onclick = () => {
+    const key = btn.dataset.guide;
+    document.querySelectorAll('[data-guide]').forEach(b => b.classList.toggle('active', b === btn));
+    document.querySelectorAll('[data-guide-pane]').forEach(p => { p.hidden = p.dataset.guidePane !== key; });
+  };
+});
+$('guide-copy-addr').onclick = async () => {
+  const ddns = dashboard?.ddns;
+  const addr = (ddns && ddns.enabled && ddns.domain) ? ddns.domain : dashboard?.relay?.host;
+  if (!addr) return;
+  try {
+    await navigator.clipboard.writeText(addr);
+    toast('连接地址已复制');
+  } catch { toast('复制失败'); }
+};
 
 /* Bindings */
 $('theme-toggle').onclick = toggleTheme;
