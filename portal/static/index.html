@@ -3,411 +3,372 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#070a10">
+<meta name="theme-color" content="#000000">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>PS5 Portal · 远程串流控制台</title>
+<title>PS5 Portal</title>
 <link rel="icon" href="/assets/icon.svg">
-<link rel="stylesheet" href="/assets/app.css?v=20261207-v2">
-<script src="/assets/app.js?v=20261207-v2" defer></script>
+<link rel="stylesheet" href="/assets/app.css?v=20261207-apple2"><script src="/assets/app.js?v=20261207-apple2" defer></script>
 </head>
 <body>
 <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
  <defs>
-  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6.5h-6V21H4a1 1 0 0 1-1-1z"/></symbol>
-  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 20v-7m7 7V5m7 15v-10"/></symbol>
-  <symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 8.5a15.5 15.5 0 0 1 19 0M6 12.5a10 10 0 0 1 12 0M9.5 16.5a5 5 0 0 1 5 0"/><circle cx="12" cy="20" r="1.1" fill="currentColor" stroke="none"/></symbol>
-  <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2.5"/><circle cx="9" cy="17" r="2.5"/></symbol>
-  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0 0 14.5 4h-9A1.5 1.5 0 0 0 4 5.5v9A1.5 1.5 0 0 0 5.5 16H8"/></symbol>
-  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 13l4 4L19 7"/></symbol>
-  <symbol id="i-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h5M15 8l4 4-4 4M9 12h10"/></symbol>
-  <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></symbol>
-  <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l8 3.5v5.5c0 5-3.4 8.2-8 9.5-4.6-1.3-8-4.5-8-9.5V6.5z"/></symbol>
-  <symbol id="i-game" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 8h11c2.8 0 4.5 9.5 2 10.5-1.8.7-4.2-3-5.5-3h-4c-1.3 0-3.7 3.7-5.5 3-2.5-1-.8-10.5 2-10.5Z"/><path d="M8 11v4m-2-2h4m5.5-.8h.01m2 1.8h.01"/></symbol>
-  <symbol id="i-pulse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12h4l2.5-6 4.5 12 2.5-6H21"/></symbol>
-  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0 2 5.3M20 4v7h-7"/></symbol>
-  <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M2 12s3.5-6.5 10-6.5S22 12 22 12s-3.5 6.5-10 6.5S2 12 2 12Z"/><circle cx="12" cy="12" r="2.8"/></symbol>
-  <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="m3 3 18 18M10 5.4A10.7 10.7 0 0 1 12 5.5c6.5 0 10 6.5 10 6.5a16 16 0 0 1-3.4 4.2M6.2 6.8A17 17 0 0 0 2 12s3.5 6.5 10 6.5c1.5 0 2.9-.3 4.1-.9"/></symbol>
-  <symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 10.5 12 3.5l8.5 7V20a1 1 0 0 1-1 1h-5v-6h-5v6h-5a1 1 0 0 1-1-1z"/></symbol>
+  <symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M5 19v-6m7 6V5m7 14v-9"/></symbol>
+  <symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8.8a14.5 14.5 0 0 1 18 0M6.5 12.6a9.5 9.5 0 0 1 11 0M10 16.4a4.5 4.5 0 0 1 4 0"/><circle cx="12" cy="19.6" r="1" fill="currentColor" stroke="none"/></symbol>
+  <symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h9m4 0h3M4 17h3m4 0h9"/><circle cx="15" cy="7" r="2.3"/><circle cx="9" cy="17" r="2.3"/></symbol>
+  <symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="2.2"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></symbol>
+  <symbol id="i-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4.5H5.5a1 1 0 0 0-1 1v13a1 1 0 0 0 1 1H10M15 8.5l3.8 3.5L15 15.5M9.5 12h9"/></symbol>
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M19.5 11a7.5 7.5 0 1 0 1.8 4.8M19.5 4.5V11H13"/></symbol>
+  <symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><path d="M2.5 12s3.4-6 9.5-6 9.5 6 9.5 6-3.4 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.6"/></symbol>
+  <symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round"><path d="m3.5 3.5 17 17M10 6.2c.6-.1 1.3-.2 2-.2 6.1 0 9.5 6 9.5 6a16 16 0 0 1-3.1 3.8M6.6 7.4A16 16 0 0 0 2.5 12s3.4 6 9.5 6c1.4 0 2.7-.3 3.9-.8"/></symbol>
+  <symbol id="i-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 6 6 6-6 6"/></symbol>
  </defs>
 </svg>
 
-<div class="bg-glow" aria-hidden="true"></div>
 <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
-<!-- LOGIN VIEW -->
-<section id="login" class="login-view">
- <div class="login-card">
-  <div class="login-head">
-   <div class="brand-badge"><svg class="icon"><use href="#i-game"/></svg></div>
-   <div>
-    <p class="kicker">PS5 REMOTE PORTAL</p>
-    <h1>控制台登录</h1>
-   </div>
-  </div>
-  <p class="sub">随时管理家中 PS5 IPv6 转发、网络体检与串流参数。</p>
-  <form id="login-form" class="form-stack">
-   <label class="field">
-    <span>登录账号</span>
-    <input id="username" autocomplete="username" placeholder="输入账号" required>
-   </label>
-   <div class="field">
-    <label for="password"><span>密码</span></label>
-    <div class="input-wrap">
-     <input id="password" type="password" autocomplete="current-password" placeholder="输入密码" required>
-     <button id="toggle-password" class="icon-btn" type="button" aria-label="显示密码" aria-pressed="false"><svg class="icon"><use href="#i-eye"/></svg></button>
+<!-- LOGIN -->
+<section id="login" class="login-page">
+ <div class="login-box">
+  <div class="login-mark">PS5</div>
+  <h1>PS5 Portal</h1>
+  <p class="lead">登录以管理家中主机转发与串流网络。</p>
+  <form id="login-form" class="login-form">
+   <div class="grouped-fields">
+    <div class="field-row">
+     <label for="username">账号</label>
+     <input id="username" autocomplete="username" placeholder="输入账号" required>
+    </div>
+    <div class="field-row">
+     <label for="password">密码</label>
+     <div class="pw-wrap">
+      <input id="password" type="password" autocomplete="current-password" placeholder="输入密码" required>
+      <button id="toggle-password" class="ghost-icon" type="button" aria-label="显示密码" aria-pressed="false"><svg class="icon"><use href="#i-eye"/></svg></button>
+     </div>
     </div>
    </div>
-   <button class="btn btn-primary btn-lg" type="submit">进入控制台 <svg class="icon"><use href="#i-arrow"/></svg></button>
-   <p id="login-error" class="msg-error" role="alert"></p>
+   <button class="btn-white full" type="submit">继续</button>
+   <p id="login-error" class="feedback error" role="alert" hidden></p>
   </form>
-  <div class="login-foot"><svg class="icon"><use href="#i-lock"/></svg><span>私有访问 · 端到端会话保护</span></div>
  </div>
 </section>
 
 <!-- APP SHELL -->
-<div id="shell" class="app-shell" hidden>
- <!-- Desktop Sidebar -->
- <aside class="sidebar" aria-label="主导航">
-  <a class="brand" href="#" data-tab="overview">
-   <div class="brand-badge"><svg class="icon"><use href="#i-game"/></svg></div>
-   <div class="brand-copy"><strong>PS5 Portal</strong><small>IPv6 Remote Hub</small></div>
-  </a>
-  <nav class="side-nav">
-   <button class="nav-item active" data-tab="overview" aria-current="page"><svg class="icon"><use href="#i-home"/></svg><span>概览</span></button>
-   <button class="nav-item" data-tab="records" aria-current="false"><svg class="icon"><use href="#i-chart"/></svg><span>游玩记录</span></button>
-   <button class="nav-item" data-tab="network" aria-current="false"><svg class="icon"><use href="#i-network"/></svg><span>网络体检</span></button>
-   <button class="nav-item" data-tab="settings" aria-current="false"><svg class="icon"><use href="#i-sliders"/></svg><span>主机与安全</span></button>
-  </nav>
-  <div class="side-foot">
-   <div class="user-chip"><span class="user-dot"></span><span id="side-user">PLAYER</span></div>
-   <button id="logout-side" class="icon-btn" type="button" title="退出登录" aria-label="退出登录"><svg class="icon"><use href="#i-exit"/></svg></button>
-  </div>
- </aside>
-
- <!-- Mobile Sticky Topbar -->
- <header class="topbar">
-  <a class="brand compact" href="#" data-tab="overview">
-   <div class="brand-badge sm"><svg class="icon"><use href="#i-game"/></svg></div>
-   <strong>PS5 Portal</strong>
-  </a>
-  <div class="topbar-right">
-   <span id="top-status" class="status-pill">读取中</span>
-   <span id="player-name" class="player-pill">PLAYER</span>
-   <button id="logout" class="icon-btn" type="button" title="退出登录" aria-label="退出登录"><svg class="icon"><use href="#i-exit"/></svg></button>
+<div id="shell" class="shell" hidden>
+ <header class="nav-bar">
+  <div class="nav-inner">
+   <a class="brand" href="#" data-tab="overview">
+    <span class="brand-dot" id="brand-dot"></span>
+    <strong>PS5 Portal</strong>
+   </a>
+   <nav class="top-tabs" aria-label="主导航">
+    <button class="top-tab active" data-tab="overview" aria-current="page">概览</button>
+    <button class="top-tab" data-tab="records" aria-current="false">记录</button>
+    <button class="top-tab" data-tab="network" aria-current="false">网络</button>
+    <button class="top-tab" data-tab="settings" aria-current="false">设置</button>
+   </nav>
+   <div class="nav-right">
+    <span id="player-name" class="nav-user"></span>
+    <button id="logout" class="ghost-icon" type="button" title="退出登录" aria-label="退出登录"><svg class="icon"><use href="#i-exit"/></svg></button>
+   </div>
   </div>
  </header>
 
- <!-- Main Stage -->
- <main class="main-stage">
+ <main class="container">
 
-  <!-- TAB 1: OVERVIEW -->
-  <section id="overview" class="view">
-   <div class="view-head">
-    <div><p class="kicker">HOME CONSOLE OVERVIEW</p><h1>远程连接概览</h1></div>
-    <div class="head-meta"><span id="live-status" class="status-pill">读取中</span><span id="updated" class="meta-text">—</span></div>
+  <!-- 1. OVERVIEW -->
+  <section id="overview" class="page">
+   <div class="page-head">
+    <h1>概览</h1>
+    <div class="status-inline"><span id="live-dot" class="dot"></span><span id="live-status">读取中</span><span class="sep">·</span><span id="updated" class="t3">—</span></div>
    </div>
 
-   <div id="address-change" class="banner" hidden>
-    <div><strong>公网 IPv6 前缀已更新</strong><p id="change-detail"></p></div>
-    <button id="ack-change" class="btn btn-ghost btn-sm" type="button">知道了</button>
+   <div id="address-change" class="notice-bar" hidden>
+    <div><strong>公网 IPv6 已更新</strong><p id="change-detail"></p></div>
+    <button id="ack-change" class="btn-subtle sm" type="button">知道了</button>
    </div>
 
-   <!-- Hero IPv6 Card -->
-   <article class="card hero-card">
-    <div class="hero-top">
-     <div class="hero-tags"><span class="chip chip-blue"><svg class="icon"><use href="#i-game"/></svg> PlayStation 5</span><span id="ps5-state" class="chip">检测中</span></div>
-     <button class="btn btn-ghost btn-sm" type="button" data-tab="settings">主机设置 →</button>
+   <!-- Hero Address Surface -->
+   <section class="panel hero">
+    <div class="hero-meta">
+     <span id="ps5-state" class="t2">正在检测主机…</span>
+     <button class="link-btn" type="button" data-tab="settings">主机设置 <svg class="icon xs"><use href="#i-chevron"/></svg></button>
     </div>
-    <p class="hero-label">远程直连 IPv6 地址（填入 Console Remote / PXPlay）</p>
-    <div class="ip-box">
-     <code id="host-ip" class="ip-code">正在读取…</code>
-     <button id="copy-ip" class="btn btn-primary copy-btn" type="button" disabled><svg class="icon"><use href="#i-copy"/></svg><span>复制地址</span></button>
+    <div class="hero-ip-row">
+     <code id="host-ip" class="hero-ip">正在读取…</code>
+     <button id="copy-ip" class="btn-white sm copy-btn" type="button" disabled><svg class="icon sm"><use href="#i-copy"/></svg><span>复制 IPv6</span></button>
     </div>
-    <div class="hero-bottom">
-     <div class="live-inline"><span id="conn-dot" class="pulse-dot"></span><strong id="connection-title">正在读取连接状态</strong><span id="connection-detail" class="muted"></span></div>
-     <button class="btn btn-ghost btn-sm" type="button" data-tab="network">一键体检网络 →</button>
+    <div class="hero-foot">
+     <div class="status-inline"><span id="conn-dot" class="dot"></span><span id="connection-title">正在读取连接状态</span><span id="connection-detail" class="t3"></span></div>
+     <button class="link-btn" type="button" data-tab="network">网络体检 <svg class="icon xs"><use href="#i-chevron"/></svg></button>
     </div>
-   </article>
+   </section>
 
-   <!-- 4 KPI Tiles -->
-   <div class="kpi-grid-4">
-    <article class="kpi-card"><span class="kpi-k">今日连接时长</span><strong id="today-time" class="kpi-v">—</strong><small id="today-sessions">等待记录</small></article>
-    <article class="kpi-card"><span class="kpi-k">本周累计时长</span><strong id="week-total" class="kpi-v">—</strong><small>北京时间统计</small></article>
-    <article class="kpi-card"><span class="kpi-k">本月观测流量</span><strong id="month-traffic" class="kpi-v">—</strong><small>Mac → 远端下限</small></article>
-    <article class="kpi-card"><span class="kpi-k">家中宽带上行</span><strong id="overview-home-up" class="kpi-v">—</strong><small id="overview-home-note">尚未测速</small></article>
-   </div>
+   <!-- Unified 4-Stat Strip (ONE clean panel with hairline dividers, NOT 4 noisy boxes!) -->
+   <section class="panel stat-strip">
+    <div class="stat-cell"><span class="stat-label">今日时长</span><strong id="today-time" class="stat-val">—</strong><small id="today-sessions">等待记录</small></div>
+    <div class="stat-cell"><span class="stat-label">本周累计</span><strong id="week-total" class="stat-val">—</strong><small>北京时间</small></div>
+    <div class="stat-cell"><span class="stat-label">本月流量</span><strong id="month-traffic" class="stat-val">—</strong><small>Mac 发往远端</small></div>
+    <div class="stat-cell"><span class="stat-label">宽带上行</span><strong id="overview-home-up" class="stat-val">—</strong><small id="overview-home-note">尚未测速</small></div>
+   </section>
 
-   <!-- Schedule + Week Chart -->
-   <div class="grid-2">
-    <article class="card">
-     <div class="card-head"><div><p class="kicker">TODAY TIMELINE</p><h2>今日游玩时段</h2></div><button id="open-today" class="btn btn-ghost btn-sm" type="button">明细 →</button></div>
+   <!-- Today + Week -->
+   <div class="two-col">
+    <section class="panel">
+     <div class="panel-head"><h2>今日时段</h2><button id="open-today" class="link-btn" type="button">详情 <svg class="icon xs"><use href="#i-chevron"/></svg></button></div>
      <div id="today-schedule"></div>
-     <p class="hint">北京时间 · 按观测到的远程连接区间统计</p>
-    </article>
-    <article class="card">
-     <div class="card-head"><div><p class="kicker">WEEKLY RHYTHM</p><h2>本周每日时长</h2></div><button class="btn btn-ghost btn-sm" type="button" data-tab="records">全部记录 →</button></div>
-     <div id="home-chart" class="bar-chart" aria-label="本周每日连接时长"></div>
-     <p class="hint">点击「全部记录」可按日 / 周 / 月 / 年钻取</p>
-    </article>
+    </section>
+    <section class="panel">
+     <div class="panel-head"><h2>本周节奏</h2><button class="link-btn" type="button" data-tab="records">全部 <svg class="icon xs"><use href="#i-chevron"/></svg></button></div>
+     <div id="home-chart" class="bars" aria-label="本周每日连接时长"></div>
+    </section>
    </div>
   </section>
 
-  <!-- TAB 2: RECORDS -->
-  <section id="records" class="view" hidden>
-   <div class="view-head">
-    <div><p class="kicker">PLAY JOURNAL</p><h1>游玩记录与流量</h1></div>
-   </div>
-
-   <div class="toolbar">
-    <div class="segmented" role="group" aria-label="统计周期">
+  <!-- 2. RECORDS -->
+  <section id="records" class="page" hidden>
+   <div class="page-head">
+    <h1>记录</h1>
+    <div class="seg" role="group" aria-label="统计周期">
      <button data-period="day" class="active" type="button">日</button>
      <button data-period="week" type="button">周</button>
      <button data-period="month" type="button">月</button>
      <button data-period="year" type="button">年</button>
     </div>
-    <div class="date-bar">
-     <button id="previous" class="icon-btn" type="button" aria-label="上一周期">‹</button>
-     <input id="record-date" type="date" aria-label="选择统计日期">
-     <button id="next" class="icon-btn" type="button" aria-label="下一周期">›</button>
-     <button id="go-today" class="btn btn-ghost btn-sm" type="button">今天</button>
-    </div>
    </div>
 
-   <div class="kpi-grid-4">
-    <article class="kpi-card"><span class="kpi-k" id="period-label">周期时长</span><strong id="period-time" class="kpi-v">—</strong><small id="period-meta">—</small></article>
-    <article class="kpi-card"><span class="kpi-k">观测下行流量</span><strong id="period-sent" class="kpi-v">—</strong><small>Mac → 远端画面</small></article>
-    <article class="kpi-card"><span class="kpi-k">观测上行流量</span><strong id="period-received" class="kpi-v">—</strong><small>远端 → Mac 手柄</small></article>
-    <article class="kpi-card"><span class="kpi-k">原始连接段数</span><strong id="session-count" class="kpi-v">—</strong><small>保留最近 400 天</small></article>
+   <div class="date-strip">
+    <button id="previous" class="btn-subtle sm" type="button" aria-label="上一周期">‹</button>
+    <input id="record-date" class="date-input" type="date" aria-label="选择统计日期">
+    <button id="next" class="btn-subtle sm" type="button" aria-label="下一周期">›</button>
+    <button id="go-today" class="btn-subtle sm" type="button">今天</button>
    </div>
 
-   <article id="daily-play-card" class="card">
-    <div class="card-head"><div><p class="kicker">24H TIMELINE</p><h2 id="daily-play-title">当日游玩时段</h2></div><span id="daily-play-count" class="chip">—</span></div>
+   <section class="panel stat-strip">
+    <div class="stat-cell"><span class="stat-label" id="period-label">周期时长</span><strong id="period-time" class="stat-val">—</strong><small id="period-meta">—</small></div>
+    <div class="stat-cell"><span class="stat-label">下行流量</span><strong id="period-sent" class="stat-val">—</strong><small>Mac → 远端</small></div>
+    <div class="stat-cell"><span class="stat-label">上行流量</span><strong id="period-received" class="stat-val">—</strong><small>远端 → Mac</small></div>
+    <div class="stat-cell"><span class="stat-label">连接段数</span><strong id="session-count" class="stat-val">—</strong><small>近 400 天</small></div>
+   </section>
+
+   <section id="daily-play-card" class="panel">
+    <div class="panel-head"><h2 id="daily-play-title">当日游玩时段</h2><span id="daily-play-count" class="t3">—</span></div>
     <div id="day-schedule"></div>
-   </article>
+   </section>
 
-   <article class="card">
-    <div class="card-head"><div><p class="kicker">DURATION BREAKDOWN</p><h2>时长分布</h2></div><span class="hint">点柱状图查看明细</span></div>
-    <div id="record-chart" class="bar-chart tall" aria-label="所选周期连接时长"></div>
-   </article>
+   <section class="panel">
+    <div class="panel-head"><h2>时长分布</h2><span class="t3">点柱状图查看明细</span></div>
+    <div id="record-chart" class="bars tall" aria-label="所选周期连接时长"></div>
+   </section>
 
-   <article class="card">
-    <div class="card-head"><div><p class="kicker">RAW SESSIONS</p><h2>原始连接明细</h2></div></div>
-    <div id="sessions" class="list-stack"></div>
-    <p id="coverage-note" class="hint"></p>
-   </article>
+   <section class="panel">
+    <div class="panel-head"><h2>连接明细</h2><span id="coverage-note" class="t3"></span></div>
+    <div id="sessions" class="inset-list"></div>
+   </section>
   </section>
 
-  <!-- TAB 3: NETWORK & STREAM DOCTOR -->
-  <section id="network" class="view" hidden>
-   <div class="view-head">
-    <div><p class="kicker">NETWORK &amp; DIAGNOSTICS</p><h1>网络体检与测速</h1></div>
+  <!-- 3. NETWORK -->
+  <section id="network" class="page" hidden>
+   <div class="page-head">
+    <h1>网络</h1>
+    <button id="doctor-run" class="btn-white sm" type="button"><span class="spinner" aria-hidden="true"></span><span class="btn-text">一键体检</span></button>
    </div>
 
-   <!-- Stream Doctor Hero -->
-   <article class="card doctor-hero">
-    <div class="card-head wrap">
-     <div>
-      <p class="kicker">IPV6 STREAM DOCTOR</p>
-      <h2>一键串流网络体检</h2>
-      <p class="sub">并发探测 PS5 内网稳定性、Mac 无线信号与信道、网关第一跳及公网 IPv6 基准。</p>
-     </div>
-     <div class="head-actions">
-      <span id="doctor-badge" class="status-pill">待体检</span>
-      <button id="doctor-run" class="btn btn-primary" type="button"><span class="spinner" aria-hidden="true"></span><svg class="icon btn-ico"><use href="#i-pulse"/></svg><span class="btn-text">开始体检</span></button>
-     </div>
+   <!-- Stream Doctor Unified Panel -->
+   <section class="panel">
+    <div class="panel-head">
+     <div><h2>串流网络体检</h2><p id="doctor-state" class="t3 sub-inline">并发检测 PS5 内网、Mac 无线、网关第一跳与公网 IPv6 基准</p></div>
+     <div class="status-inline"><span id="doctor-dot" class="dot"></span><span id="doctor-badge">待体检</span></div>
     </div>
-    <div class="kpi-grid-4">
-     <div class="kpi-card tone" id="kpi-ps5"><span class="kpi-k">PS5 内网延迟 / 丢包</span><strong id="doctor-ps5" class="kpi-v">—</strong><small id="doctor-ps5-detail">点击右上角开始</small></div>
-     <div class="kpi-card tone" id="kpi-gw"><span class="kpi-k">Mac → 网关第一跳</span><strong id="doctor-gw" class="kpi-v">—</strong><small id="doctor-gw-detail">等待采样</small></div>
-     <div class="kpi-card tone" id="kpi-wifi"><span class="kpi-k">Mac Wi-Fi 信号 / 信道</span><strong id="doctor-wifi" class="kpi-v">—</strong><small id="doctor-wifi-detail">等待采样</small></div>
-     <div class="kpi-card tone" id="kpi-v6"><span class="kpi-k">电信公网 IPv6 基准</span><strong id="doctor-v6" class="kpi-v">—</strong><small id="doctor-v6-detail">等待采样</small></div>
+    <div class="stat-strip flush">
+     <div class="stat-cell"><span class="stat-label">PS5 内网</span><strong id="doctor-ps5" class="stat-val">—</strong><small id="doctor-ps5-detail">等待体检</small></div>
+     <div class="stat-cell"><span class="stat-label">网关第一跳</span><strong id="doctor-gw" class="stat-val">—</strong><small id="doctor-gw-detail">等待体检</small></div>
+     <div class="stat-cell"><span class="stat-label">Mac Wi-Fi</span><strong id="doctor-wifi" class="stat-val">—</strong><small id="doctor-wifi-detail">等待体检</small></div>
+     <div class="stat-cell"><span class="stat-label">公网 IPv6</span><strong id="doctor-v6" class="stat-val">—</strong><small id="doctor-v6-detail">等待体检</small></div>
     </div>
     <div id="doctor-findings" class="findings"></div>
-    <p id="doctor-state" class="hint">单次体检约 10–15 秒，不影响当前转发与游戏连接。</p>
-   </article>
+   </section>
 
-   <!-- Speed & Live Traffic 3-col Bento -->
-   <div class="grid-3">
-    <article class="card">
-     <div class="card-head"><div><p class="kicker">LIVE STREAM</p><h2>实时串流流量</h2></div><span id="traffic-live" class="chip">采样中</span></div>
-     <div class="pair-metrics">
-      <div><span>Mac → 远端</span><strong id="live-sent">—</strong></div>
-      <div><span>远端 → Mac</span><strong id="live-received">—</strong></div>
+   <!-- Speed Panels -->
+   <div class="two-col">
+    <section class="panel">
+     <div class="panel-head"><h2>家中宽带</h2><span id="traffic-live" class="t3">采样中</span></div>
+     <div class="kv-grid">
+      <div><span class="stat-label">上传上限</span><strong id="home-up" class="stat-val">—</strong></div>
+      <div><span class="stat-label">下载上限</span><strong id="home-down" class="stat-val">—</strong></div>
+      <div><span class="stat-label">实时发往远端</span><strong id="live-sent" class="stat-val sm">—</strong></div>
+      <div><span class="stat-label">实时发回本机</span><strong id="live-received" class="stat-val sm">—</strong></div>
      </div>
-     <p class="hint">每 10 秒采样一次当前实际使用速率。</p>
-    </article>
+     <p id="home-speed-note" class="t3">尚无测速记录</p>
+     <div class="panel-foot">
+      <span id="home-speed-state" class="t3">空闲时可测速</span>
+      <button id="home-test" class="btn-subtle sm" type="button">重新测速</button>
+     </div>
+    </section>
 
-    <article class="card">
-     <div class="card-head"><div><p class="kicker">HOME BROADBAND</p><h2>家中宽带直连</h2></div><span class="chip chip-blue">Mac 出口</span></div>
-     <div class="pair-metrics">
-      <div><span>上传上限</span><strong id="home-up">—</strong></div>
-      <div><span>下载上限</span><strong id="home-down">—</strong></div>
+    <section class="panel">
+     <div class="panel-head">
+      <h2>本机测速</h2>
+      <div class="seg sm" role="group" aria-label="测速路线">
+       <button id="tab-speed-cf" class="active" type="button">直连互联网</button>
+       <button id="tab-speed-portal" type="button">网页线路</button>
+      </div>
      </div>
-     <p id="home-speed-note" class="sub">尚无测速记录</p>
-     <button id="home-test" class="btn btn-secondary btn-full" type="button">空闲时重新测速</button>
-     <p id="home-speed-state" class="hint">正在串流时不会触发测速。</p>
-    </article>
-
-    <article class="card">
-     <div class="card-head"><div><p class="kicker">THIS DEVICE</p><h2>当前设备测速</h2></div></div>
-     <div class="segmented sm" role="group" aria-label="本机测速线路">
-      <button id="tab-speed-cf" class="active" type="button">直连互联网</button>
-      <button id="tab-speed-portal" type="button">网页隧道线路</button>
+     <div class="kv-grid">
+      <div><span class="stat-label">下载</span><strong id="browser-down" class="stat-val">—</strong></div>
+      <div><span class="stat-label">上传</span><strong id="browser-up" class="stat-val">—</strong></div>
      </div>
-     <div class="pair-metrics">
-      <div><span>下载</span><strong id="browser-down">—</strong></div>
-      <div><span>上传</span><strong id="browser-up">—</strong></div>
+     <p id="browser-latency" class="t3">响应时间 —</p>
+     <div class="panel-foot">
+      <span id="browser-test-state" class="t3">约 12 MB 短时采样</span>
+      <div class="row-actions">
+       <button id="browser-cancel" class="btn-danger sm" type="button" hidden>取消</button>
+       <button id="browser-test" class="btn-subtle sm" type="button">开始测速</button>
+      </div>
      </div>
-     <p id="browser-latency" class="sub">响应时间 —</p>
-     <div class="btn-row">
-      <button id="browser-test" class="btn btn-primary btn-full" type="button">开始测速</button>
-      <button id="browser-cancel" class="btn btn-danger" type="button" hidden>取消</button>
-     </div>
-     <p id="browser-test-state" class="hint">一次约 12 MB，请在空闲时测试。</p>
-    </article>
+    </section>
    </div>
 
-   <!-- Relay Event Log -->
-   <article class="card">
-    <div class="card-head">
-     <div><p class="kicker">RELAY EVENTS</p><h2>最近转发事件</h2></div>
-     <div class="head-actions">
-      <div class="filter-pills" role="group" aria-label="日志筛选">
-       <button class="pill-btn active" data-ev-filter="all" type="button">全部</button>
-       <button class="pill-btn" data-ev-filter="good" type="button">转发</button>
-       <button class="pill-btn" data-ev-filter="bad" type="button">异常</button>
+   <!-- Relay Events -->
+   <section class="panel">
+    <div class="panel-head">
+     <h2>转发事件</h2>
+     <div class="row-actions">
+      <div class="seg sm" role="group" aria-label="筛选">
+       <button class="active" data-ev-filter="all" type="button">全部</button>
+       <button data-ev-filter="good" type="button">转发</button>
+       <button data-ev-filter="bad" type="button">异常</button>
       </div>
-      <span id="events-count" class="chip">—</span>
-      <button id="events-refresh" class="icon-btn" type="button" title="刷新事件" aria-label="刷新事件"><svg class="icon"><use href="#i-refresh"/></svg></button>
+      <button id="events-refresh" class="ghost-icon" type="button" aria-label="刷新事件"><svg class="icon sm"><use href="#i-refresh"/></svg></button>
      </div>
     </div>
-    <div id="relay-events" class="event-list"><p class="sub">正在读取…</p></div>
-    <p class="hint">展示最近 60 条转发、拒绝与服务重载记录；后端已启用日志上限自动瘦身。</p>
-   </article>
+    <div id="relay-events" class="event-list"></div>
+   </section>
   </section>
 
-  <!-- TAB 4: SETTINGS (CONSOLE, ACL, BITRATE, ACCOUNT) -->
-  <section id="settings" class="view" hidden>
-   <div class="view-head">
-    <div><p class="kicker">CONSOLE &amp; SECURITY</p><h1>主机、权限与串流配置</h1></div>
+  <!-- 4. SETTINGS -->
+  <section id="settings" class="page" hidden>
+   <div class="page-head">
+    <h1>设置</h1>
    </div>
 
-   <div class="grid-2">
-    <!-- PS5 Target -->
-    <article id="console-card" class="card">
-     <div class="card-head">
-      <div><p class="kicker">TARGET CONSOLE</p><h2>PS5 主机目标</h2></div>
-      <div class="head-actions"><span id="console-mode-badge" class="chip chip-blue">读取中</span><button id="console-refresh" class="icon-btn" type="button" title="刷新" aria-label="刷新"><svg class="icon"><use href="#i-refresh"/></svg></button></div>
+   <!-- Group 1: PS5 Target -->
+   <div class="section-label">PS5 主机转发</div>
+   <section id="console-card" class="panel grouped">
+    <div class="g-row">
+     <div class="g-main"><strong>当前目标地址</strong><small id="console-selected">读取中…</small></div>
+     <div class="row-actions"><code id="console-current-ip" class="mono-val">—</code><button id="console-refresh" class="ghost-icon" type="button" aria-label="刷新"><svg class="icon sm"><use href="#i-refresh"/></svg></button></div>
+    </div>
+    <fieldset id="console-controls" class="g-fieldset" disabled>
+     <label class="g-row clickable">
+      <div class="g-main"><strong>自动发现并跟随 PS5</strong><small id="console-watch">每 30 秒检查主网与共享网段</small></div>
+      <input id="console-auto" class="ios-switch" type="checkbox">
+     </label>
+     <div class="g-row">
+      <div class="g-main"><strong>扫描局域网 PS5</strong><small id="console-search-state">搜索 192.168.12.x 与 192.168.2.x</small></div>
+      <button id="console-search" class="btn-subtle sm" type="button">搜索</button>
      </div>
-     <div class="target-banner">
-      <div><span>当前转发目标</span><strong id="console-current-ip">—</strong></div>
-      <span id="console-selected" class="hint">读取中…</span>
-     </div>
-     <fieldset id="console-controls" class="fieldset" disabled>
-      <label class="switch-row">
-       <div><strong>自动发现并跟随所选 PS5</strong><small id="console-watch">每 30 秒检查主网与共享网段，IP 变化自动切换</small></div>
-       <input id="console-auto" class="switch" type="checkbox">
-      </label>
-      <div class="divider"></div>
-      <div class="subhead"><span>局域网扫描（192.168.12.x / 192.168.2.x）</span><button id="console-search" class="btn btn-ghost btn-sm" type="button">搜索 PS5</button></div>
-      <p id="console-search-state" class="hint" role="status" aria-live="polite">点击搜索由家中 Mac 探测两个网段。</p>
-      <div id="console-devices" class="list-stack compact"></div>
-      <div class="inline-form">
-       <label class="field"><span>手动指定 PS5 IPv4</span><input id="console-ip" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="15" placeholder="例如 192.168.2.12"></label>
-       <button id="console-apply" class="btn btn-primary" type="button">验证并应用</button>
+     <div id="console-devices" class="g-sublist" hidden></div>
+     <div class="g-row stack-sm">
+      <div class="g-main"><label for="console-ip"><strong>手动指定 IPv4</strong></label><small>应用前自动核对设备 ID</small></div>
+      <div class="inline-action">
+       <input id="console-ip" class="clean-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="15" placeholder="192.168.2.12">
+       <button id="console-apply" class="btn-white sm" type="button">应用</button>
       </div>
-     </fieldset>
-     <p id="console-error" class="msg-error" role="alert" hidden></p>
-     <p id="console-message" class="msg-ok" role="status" aria-live="polite" hidden></p>
-    </article>
+     </div>
+    </fieldset>
+    <p id="console-error" class="feedback error inset" role="alert" hidden></p>
+    <p id="console-message" class="feedback ok inset" role="status" aria-live="polite" hidden></p>
+   </section>
 
-    <!-- IPv6 ACL -->
-    <article id="access-card" class="card">
-     <div class="card-head">
-      <div><p class="kicker">IPV6 ACCESS CONTROL</p><h2>公网 IPv6 访问权限</h2></div>
-      <div class="head-actions"><span id="access-mode-badge" class="status-pill">读取中</span><button id="access-refresh" class="icon-btn" type="button" title="刷新" aria-label="刷新"><svg class="icon"><use href="#i-refresh"/></svg></button></div>
+   <!-- Group 2: IPv6 Access Control -->
+   <div class="section-label">公网 IPv6 访问权限</div>
+   <section id="access-card" class="panel grouped">
+    <div class="g-row stack-sm">
+     <div class="g-main"><strong>访问模式</strong><small id="access-mode-desc">读取中…</small></div>
+     <div class="seg sm" role="group" aria-label="访问模式">
+      <button id="access-mode-open" type="button">开放模式</button>
+      <button id="access-mode-restricted" type="button">白名单</button>
      </div>
-     <div class="mode-grid" role="group" aria-label="公网访问模式">
-      <button id="access-mode-open" class="mode-btn" type="button"><strong>开放模式</strong><small>所有公网 IPv6 可连（PS5 账号校验）</small></button>
-      <button id="access-mode-restricted" class="mode-btn" type="button"><strong>白名单保护</strong><small>仅允许下方登记的公网 IPv6</small></button>
-     </div>
-     <p id="access-mode-desc" class="hint">正在读取访问策略…</p>
-     <div class="divider"></div>
-     <div class="subhead"><span>白名单设备</span><span id="access-count" class="chip">—</span></div>
-     <div id="access-devices" class="list-stack compact"></div>
-     <form id="access-add-form" class="add-box">
-      <div class="grid-2 tight">
-       <label class="field"><span>设备备注</span><input id="access-name" maxlength="64" placeholder="如：朋友的 iPad" required></label>
-       <label class="field"><span>公网 IPv6</span><input id="access-ip" autocomplete="off" spellcheck="false" placeholder="240e:..." required></label>
-      </div>
-      <button class="btn btn-secondary btn-full" type="submit">+ 添加白名单设备</button>
-     </form>
-     <p id="access-error" class="msg-error" role="alert" hidden></p>
-     <p id="access-message" class="msg-ok" role="status" aria-live="polite" hidden></p>
-    </article>
+    </div>
+    <div class="g-row">
+     <div class="g-main"><strong>已登记白名单</strong><small id="access-count">—</small></div>
+     <button id="access-refresh" class="ghost-icon" type="button" aria-label="刷新白名单"><svg class="icon sm"><use href="#i-refresh"/></svg></button>
+    </div>
+    <div id="access-devices" class="g-sublist"></div>
+    <form id="access-add-form" class="g-form">
+     <input id="access-name" class="clean-input" maxlength="64" placeholder="设备备注（如：朋友的 iPad）" required>
+     <input id="access-ip" class="clean-input mono" autocomplete="off" spellcheck="false" placeholder="公网 IPv6（如：240e:...）" required>
+     <button class="btn-subtle sm" type="submit">添加</button>
+    </form>
+    <p id="access-error" class="feedback error inset" role="alert" hidden></p>
+    <p id="access-message" class="feedback ok inset" role="status" aria-live="polite" hidden></p>
+   </section>
 
-    <!-- System Bitrate Recommendation -->
-    <article class="card recommend-card">
-     <div class="card-head"><div><p class="kicker">BITRATE ADVISOR</p><h2>系统码率建议</h2></div><span class="chip chip-emerald">实时同步</span></div>
-     <div class="rec-hero">
-      <strong id="recommended-kbps">—</strong><span>kbps</span>
+   <!-- Group 3: Bitrate Advisor & Personal Profile -->
+   <div class="section-label">串流码率与参数</div>
+   <div class="two-col">
+    <section class="panel">
+     <div class="panel-head"><h2>系统建议</h2><span id="recommended-specs" class="t3">—</span></div>
+     <div class="big-metric"><strong id="recommended-kbps">—</strong><span>kbps</span></div>
+     <p id="recommendation-meta" class="t2">正在读取…</p>
+     <p id="recommendation-reason" class="t3"></p>
+     <div class="row-actions">
+      <button id="copy-recommendation" class="btn-white sm" type="button" disabled>复制码率</button>
+      <button id="apply-recommendation" class="btn-subtle sm" type="button" disabled>填入表单</button>
      </div>
-     <div class="rec-specs"><span id="recommended-resolution" class="chip">—</span><span class="chip"><span id="recommended-fps">—</span> FPS</span></div>
-     <p id="recommendation-meta" class="sub">正在读取建议…</p>
-     <p id="recommendation-reason" class="hint"></p>
-     <div class="btn-row">
-      <button id="copy-recommendation" class="btn btn-primary" type="button" disabled><svg class="icon"><use href="#i-copy"/></svg>复制码率</button>
-      <button id="apply-recommendation" class="btn btn-secondary" type="button" disabled>填入右侧表单</button>
-     </div>
-    </article>
+    </section>
 
-    <!-- Save Personal Bitrate Profile -->
-    <form id="bitrate-form" class="card">
-     <div class="card-head"><div><p class="kicker">STREAM PROFILE</p><h2>记录我的串流参数</h2></div><span id="bitrate-saved" class="hint">未保存</span></div>
-     <label class="field"><span>码率（kbps）</span><input id="bitrate" type="number" min="500" max="100000" step="500" value="18000" inputmode="numeric" required></label>
-     <div class="grid-2 tight">
-      <label class="field"><span>分辨率</span><select id="resolution"><option>1080p</option><option>720p</option></select></label>
-      <label class="field"><span>帧率</span><select id="fps"><option value="60">60 FPS</option><option value="30">30 FPS</option></select></label>
+    <form id="bitrate-form" class="panel">
+     <div class="panel-head"><h2>记录我的参数</h2><span id="bitrate-saved" class="t3">未保存</span></div>
+     <div class="form-grid">
+      <label class="mini-field"><span>码率 (kbps)</span><input id="bitrate" class="clean-input" type="number" min="500" max="100000" step="500" value="18000" inputmode="numeric" required></label>
+      <label class="mini-field"><span>分辨率</span><select id="resolution" class="clean-input"><option>1080p</option><option>720p</option></select></label>
+      <label class="mini-field"><span>帧率</span><select id="fps" class="clean-input"><option value="60">60 FPS</option><option value="30">30 FPS</option></select></label>
      </div>
-     <label class="field"><span>体验备注（可选）</span><textarea id="bitrate-note" maxlength="300" rows="2" placeholder="如：HEVC 18000 很流畅，无掉帧"></textarea></label>
-     <button class="btn btn-primary btn-full" type="submit">保存参数记录</button>
+     <label class="mini-field"><span>体验备注</span><textarea id="bitrate-note" class="clean-input" maxlength="300" rows="2" placeholder="可选：记录实际流畅度"></textarea></label>
+     <button class="btn-white sm full" type="submit">保存记录</button>
     </form>
    </div>
 
-   <!-- Bitrate History -->
-   <article class="card">
-    <div class="card-head"><div><p class="kicker">PROFILE HISTORY</p><h2>最近保存的参数记录</h2></div></div>
-    <div id="bitrate-history" class="history-grid"></div>
-   </article>
+   <section class="panel">
+    <div class="panel-head"><h2>历史参数</h2></div>
+    <div id="bitrate-history" class="inset-list"></div>
+   </section>
 
-   <!-- Portal Account Security -->
-   <form id="account-form" class="card">
-    <div class="card-head">
-     <div><p class="kicker">ACCOUNT SECURITY</p><h2>网页登录账号与密码</h2></div>
-     <span class="chip"><svg class="icon"><use href="#i-shield"/></svg> scrypt 保护</span>
+   <!-- Group 4: Account Security -->
+   <div class="section-label">网页账号与安全</div>
+   <form id="account-form" class="panel grouped">
+    <div class="g-row stack-sm">
+     <label class="g-main" for="account-username"><strong>登录账号</strong><small>3–32 位字符</small></label>
+     <input id="account-username" class="clean-input fixed" maxlength="32" autocomplete="username" required>
     </div>
-    <div class="grid-3 tight">
-     <label class="field"><span>登录账号</span><input id="account-username" maxlength="32" autocomplete="username" required></label>
-     <label class="field"><span>当前密码（验证必填）</span><input id="account-current-pw" type="password" autocomplete="current-password" placeholder="输入当前密码" required></label>
-     <label class="field"><span>新密码（留空不修改）</span><input id="account-new-pw" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="8–128 位新密码"></label>
+    <div class="g-row stack-sm">
+     <label class="g-main" for="account-current-pw"><strong>当前密码</strong><small>修改前必填验证</small></label>
+     <input id="account-current-pw" class="clean-input fixed" type="password" autocomplete="current-password" placeholder="输入当前密码" required>
     </div>
-    <div class="card-foot">
-     <span class="hint">更新后其他设备会话将自动失效，当前设备保持登录。</span>
-     <button class="btn btn-secondary" type="submit">保存账号设置</button>
+    <div class="g-row stack-sm">
+     <label class="g-main" for="account-new-pw"><strong>新密码</strong><small>留空则保持原密码</small></label>
+     <input id="account-new-pw" class="clean-input fixed" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="8–128 位新密码">
     </div>
-    <p id="account-error" class="msg-error" role="alert" hidden></p>
-    <p id="account-message" class="msg-ok" role="status" aria-live="polite" hidden></p>
+    <div class="g-row">
+     <small class="t3">更新后其他设备将自动退出登录。</small>
+     <button class="btn-white sm" type="submit">保存</button>
+    </div>
+    <p id="account-error" class="feedback error inset" role="alert" hidden></p>
+    <p id="account-message" class="feedback ok inset" role="status" aria-live="polite" hidden></p>
    </form>
   </section>
+
  </main>
 
- <!-- Mobile Glass Bottom Tab Bar -->
- <nav class="bottom-nav" aria-label="移动导航">
-  <button class="tab-btn active" data-tab="overview" aria-current="page"><svg class="icon"><use href="#i-home"/></svg><span>概览</span></button>
-  <button class="tab-btn" data-tab="records" aria-current="false"><svg class="icon"><use href="#i-chart"/></svg><span>记录</span></button>
-  <button class="tab-btn" data-tab="network" aria-current="false"><svg class="icon"><use href="#i-network"/></svg><span>网络</span></button>
-  <button class="tab-btn" data-tab="settings" aria-current="false"><svg class="icon"><use href="#i-sliders"/></svg><span>配置</span></button>
+ <!-- Floating iOS Frosted Glass Dock (Mobile) -->
+ <nav class="mobile-dock" aria-label="移动导航">
+  <button class="dock-btn active" data-tab="overview" aria-current="page"><svg class="icon"><use href="#i-home"/></svg><span>概览</span></button>
+  <button class="dock-btn" data-tab="records" aria-current="false"><svg class="icon"><use href="#i-chart"/></svg><span>记录</span></button>
+  <button class="dock-btn" data-tab="network" aria-current="false"><svg class="icon"><use href="#i-network"/></svg><span>网络</span></button>
+  <button class="dock-btn" data-tab="settings" aria-current="false"><svg class="icon"><use href="#i-sliders"/></svg><span>设置</span></button>
  </nav>
 </div>
 </body>

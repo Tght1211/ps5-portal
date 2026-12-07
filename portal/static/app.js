@@ -10,7 +10,7 @@ let auth = false;
 let initializedSettings = false;
 let testing = false;
 let testController = null;
-let browserSpeedMode = 'internet'; // 'internet' | 'portal'
+let browserSpeedMode = 'internet';
 let eventsCache = [];
 let eventFilter = 'all';
 let homeAt = 0;
@@ -70,11 +70,30 @@ function text(id, value) {
   if (el) el.textContent = value;
 }
 
+function setDot(id, tone) {
+  const el = $(id);
+  if (!el) return;
+  el.classList.remove('good', 'warn', 'bad');
+  if (tone) el.classList.add(tone);
+}
+
+function setValTone(id, tone) {
+  const el = $(id);
+  if (!el) return;
+  el.classList.remove('good', 'warn', 'bad');
+  if (tone) el.classList.add(tone);
+}
+
+function notice(id, msg) {
+  text(id, msg || '');
+  $(id).hidden = !msg;
+}
+
 function toast(message) {
   text('toast', message);
   $('toast').hidden = false;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 4200);
+  toastTimer = setTimeout(() => { $('toast').hidden = true; }, 3800);
 }
 
 async function api(path, body, options = {}) {
@@ -93,11 +112,7 @@ async function api(path, body, options = {}) {
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
   });
   let result;
-  try {
-    result = await response.json();
-  } catch {
-    throw Error('服务返回异常，请稍后重试');
-  }
+  try { result = await response.json(); } catch { throw Error('服务返回异常，请稍后重试'); }
   if (!response.ok) {
     if (response.status === 401 && path !== '/login') {
       signedOut();
@@ -130,48 +145,33 @@ async function signIn() {
 
 function switchTab(next) {
   tab = next;
-  document.querySelectorAll('.view').forEach(x => { x.hidden = x.id !== next; });
-  document.querySelectorAll('.side-nav [data-tab], .bottom-nav [data-tab]').forEach(x => {
+  document.querySelectorAll('.page').forEach(x => { x.hidden = x.id !== next; });
+  document.querySelectorAll('.top-tab, .dock-btn').forEach(x => {
     const active = x.dataset.tab === next;
     x.classList.toggle('active', active);
     x.setAttribute('aria-current', active ? 'page' : 'false');
   });
   window.scrollTo({ top: 0, behavior: 'instant' });
   if (next === 'records') loadRecords().catch(e => toast(e.message));
-  if (next === 'network') {
-    loadEvents();
-    loadDoctorLatest();
-  }
+  if (next === 'network') { loadEvents(); loadDoctorLatest(); }
   if (next === 'settings') {
     loadConfigHistory().catch(e => toast(e.message));
     loadConsole();
     resumeConsoleSearch();
     loadAccess();
-    if (dashboard?.username && !$('account-username').value) {
-      $('account-username').value = dashboard.username;
-    }
+    if (dashboard?.username && !$('account-username').value) $('account-username').value = dashboard.username;
   }
 }
 
 function renderHost(value) {
   const root = $('host-ip');
   root.replaceChildren();
-  if (!value) {
-    root.textContent = '暂未取得有效公网 IPv6';
-    return;
-  }
+  if (!value) { root.textContent = '暂未取得公网 IPv6'; return; }
   const parts = value.split(':');
   parts.forEach((part, i) => {
     root.append(document.createTextNode(part + (i < parts.length - 1 ? ':' : '')));
     if (i < parts.length - 1) root.append(document.createElement('wbr'));
   });
-}
-
-function setStatusPill(id, label, tone) {
-  const el = $(id);
-  if (!el) return;
-  el.textContent = label;
-  el.className = 'status-pill ' + (tone || '');
 }
 
 async function refresh() {
@@ -180,16 +180,14 @@ async function refresh() {
     const data = await api('/dashboard');
     dashboard = data;
     renderDashboard(data);
-    if (Date.now() - homeAt > 30000) {
-      await loadHome();
-      homeAt = Date.now();
-    }
+    if (Date.now() - homeAt > 30000) { await loadHome(); homeAt = Date.now(); }
     if (tab === 'records') await loadRecords();
     if (tab === 'settings' && !consoleUI.busy) await loadConsole();
   } catch (e) {
     if (auth) {
-      setStatusPill('live-status', '更新中断', 'warn');
-      setStatusPill('top-status', '更新中断', 'warn');
+      setDot('live-dot', 'warn');
+      setDot('brand-dot', 'warn');
+      text('live-status', '更新中断');
       toast(e.message);
     }
   }
@@ -202,39 +200,26 @@ function renderBrowserSpeed() {
   const rec = internet ? (dashboard.internetSpeed || {}) : (dashboard.clientSpeed || {});
   text('browser-down', speed(rec.downloadMbps));
   text('browser-up', speed(rec.uploadMbps));
-  text('browser-latency', rec.latencyMs ? `响应时间 ${rec.latencyMs.toFixed(0)} ms · ${when(rec.at)}` : '响应时间 —');
+  text('browser-latency', rec.latencyMs ? `响应 ${rec.latencyMs.toFixed(0)} ms · ${when(rec.at)}` : '响应时间 —');
   if (!testing) {
     $('browser-test').disabled = sessions.length > 0 || dashboard.stale;
-    text(
-      'browser-test-state',
-      sessions.length
-        ? '当前正在串流，空闲后再测试。'
-        : rec.at
-          ? `上次：${when(rec.at)} · ${internet ? '直连 Cloudflare 单连接采样' : '浏览器至家中网页线路采样'}`
-          : internet
-            ? '一次约 12 MB；直接测试本机到 Cloudflare 互联网速度。'
-            : '一次约 12 MB；测试本机经隧道到家中网页服务的吞吐与延迟。'
-    );
+    text('browser-test-state', sessions.length ? '串流进行中，空闲后再测' : rec.at ? `上次采样 ${when(rec.at)}` : '约 12 MB 短时采样');
   }
 }
 
 function renderDashboard(d) {
-  text('player-name', d.username || 'PLAYER');
-  text('side-user', d.username || 'PLAYER');
+  text('player-name', d.username || '');
   const r = d.relay || {};
   const ready = r.running && r.addressValid && r.listenersValid && r.ps5Valid && !d.stale && !d.error;
-  const statusLabel = ready ? '主机就绪' : d.stale ? '等待采样' : '需要检查';
-  const statusTone = ready ? 'good' : 'warn';
-  setStatusPill('live-status', statusLabel, statusTone);
-  setStatusPill('top-status', statusLabel, statusTone);
+  const tone = ready ? 'good' : 'warn';
+  setDot('live-dot', tone);
+  setDot('brand-dot', tone);
+  text('live-status', ready ? '主机就绪' : d.stale ? '等待采样' : '需要检查');
+  text('updated', d.sampledAt ? when(d.sampledAt).split(' ').pop() : '—');
 
   renderHost(r.host);
   $('copy-ip').disabled = !r.host || !r.addressValid;
-  const ps5Chip = $('ps5-state');
-  ps5Chip.textContent = r.ps5Valid ? `PS5 在线 · ${r.ps5 || ''}` : r.ps5 ? `PS5 暂未响应 · ${r.ps5}` : '主机待核对';
-  ps5Chip.className = 'chip ' + (r.ps5Valid ? 'chip-emerald' : '');
-  text('updated', d.sampledAt ? '更新于 ' + when(d.sampledAt).split(' ').pop() : '等待更新');
-  document.querySelector('.hero-card').classList.toggle('is-ready', !!ready);
+  text('ps5-state', r.ps5Valid ? `PlayStation 5 · ${r.ps5 || ''} 在线` : r.ps5 ? `PS5 (${r.ps5}) 暂未响应` : 'PS5 待核对');
 
   const change = r.addressChange;
   const eventKey = change ? `${change.changedAt}|${change.newHost}` : null;
@@ -242,32 +227,29 @@ function renderDashboard(d) {
   const key = eventKey || r.host;
   if (r.host && ((eventKey && localStorage.getItem('ps5.ackHost') !== eventKey) || (previous && previous !== r.host))) {
     $('address-change').hidden = false;
-    text('change-detail', `${change ? when(change.changedAt, true) : '刚刚'} 前缀已变更，复制上方新地址填入串流软件即可，无需重新配对。`);
-    $('ack-change').onclick = () => {
-      localStorage.setItem('ps5.ackHost', key);
-      $('address-change').hidden = true;
-    };
+    text('change-detail', `${change ? when(change.changedAt, true) : '刚刚'} 前缀变更，复制上方新地址即可，无需重新配对。`);
+    $('ack-change').onclick = () => { localStorage.setItem('ps5.ackHost', key); $('address-change').hidden = true; };
   }
   if (r.host) localStorage.setItem('ps5.lastSeenHost', r.host);
 
   const sessions = r.sessions || [];
-  $('conn-dot').classList.toggle('live', sessions.length > 0);
-  text('connection-title', sessions.length ? `${sessions.length} 个远程会话进行中` : '当前空闲 · 随时可连');
-  text('connection-detail', sessions.length ? '正在自动记录时长与流量' : '远端连入后将自动显示');
+  setDot('conn-dot', sessions.length ? 'good' : '');
+  text('connection-title', sessions.length ? `${sessions.length} 个远程连接进行中` : '当前空闲');
+  text('connection-detail', sessions.length ? '· 正在记录时长与流量' : '· 随时可连入');
 
   const t = d.traffic || {};
   const available = t.available && !d.stale;
   text('live-sent', available ? speed(t.sentMbps) : '—');
   text('live-received', available ? speed(t.receivedMbps) : '—');
-  text('traffic-live', available ? (t.partial ? '部分采样' : '实时监测') : '等待采样');
+  text('traffic-live', available ? '实时监测' : '等待采样');
 
   const hs = d.homeSpeed || {};
   text('home-up', speed(hs.uploadMbps));
   text('home-down', speed(hs.downloadMbps));
   text('overview-home-up', speed(hs.uploadMbps));
-  text('overview-home-note', hs.completedAt ? `${when(hs.completedAt)} · 下行 ${speed(hs.downloadMbps)}` : '尚未测速');
-  text('home-speed-note', hs.completedAt ? `${when(hs.completedAt, true)} · ${hs.provider}${hs.idleLatencyMs ? ` · ${hs.idleLatencyMs.toFixed(1)}ms` : ''}` : '尚无测速记录');
-  text('home-speed-state', d.homeSpeedStatus?.message || '正在串流时不会启动测速。');
+  text('overview-home-note', hs.completedAt ? `下行 ${speed(hs.downloadMbps)}` : '尚未测速');
+  text('home-speed-note', hs.completedAt ? `${when(hs.completedAt, true)} · ${hs.provider}${hs.idleLatencyMs ? ` · ${hs.idleLatencyMs.toFixed(1)} ms` : ''}` : '尚无测速记录');
+  text('home-speed-state', d.homeSpeedStatus?.message || '空闲时可测速');
   $('home-test').disabled = sessions.length > 0 || d.stale || d.homeSpeedStatus?.state === 'running';
 
   if (testing && sessions.length) testController?.abort();
@@ -275,9 +257,8 @@ function renderDashboard(d) {
 
   const advice = d.recommendation || {};
   text('recommended-kbps', advice.bitrateKbps ? advice.bitrateKbps.toLocaleString() : '—');
-  text('recommended-resolution', advice.resolution || '—');
-  text('recommended-fps', advice.fps || '—');
-  text('recommendation-meta', advice.bitrateKbps ? (advice.provisional ? '参考起点（暂无近期测速）' : `基于家中实测上行 · 置信度：${advice.confidence === 'medium' ? '中' : '低'}`) : '等待测速数据');
+  text('recommended-specs', advice.resolution && advice.fps ? `${advice.resolution} · ${advice.fps} FPS` : '—');
+  text('recommendation-meta', advice.bitrateKbps ? (advice.provisional ? '参考起点' : `基于家中实测上行 · 置信度${advice.confidence === 'medium' ? '中' : '低'}`) : '等待测速');
   text('recommendation-reason', advice.reason || '');
   $('copy-recommendation').disabled = !advice.bitrateKbps;
   $('apply-recommendation').disabled = !advice.bitrateKbps;
@@ -289,7 +270,7 @@ function renderDashboard(d) {
     $('bitrate-note').value = d.bitrate.note || '';
     initializedSettings = true;
   }
-  if (d.bitrate) text('bitrate-saved', '已保存 · ' + when(d.bitrate.savedAt));
+  if (d.bitrate) text('bitrate-saved', when(d.bitrate.savedAt));
 }
 
 function drawChart(id, bars, kind, interactive) {
@@ -308,9 +289,8 @@ function drawChart(id, bars, kind, interactive) {
     fill.className = 'bar-fill';
     if (!bar.seconds) fill.classList.add('empty');
     if (bar.key.startsWith(today())) fill.classList.add('current');
-    fill.style.height = `${Math.max(bar.seconds ? 6 : 2, ((bar.seconds || 0) / max) * 78)}%`;
+    fill.style.height = `${Math.max(bar.seconds ? 5 : 2, ((bar.seconds || 0) / max) * 80)}%`;
     fill.title = `${bar.label} · ${duration(bar.seconds)}`;
-    fill.setAttribute('aria-label', fill.title);
     fill.onclick = () => {
       if (interactive && bar.seconds != null && kind !== 'day') {
         anchor = bar.key.slice(0, 10);
@@ -318,7 +298,7 @@ function drawChart(id, bars, kind, interactive) {
         $('record-date').value = anchor;
         setPeriod();
       } else {
-        toast(`${bar.label} · ${duration(bar.seconds)}`);
+        toast(fill.title);
       }
     };
     const lbl = document.createElement('span');
@@ -345,9 +325,9 @@ function renderSchedule(id, data, compact) {
   root.replaceChildren();
   const periods = data.playPeriods || [];
   if (!periods.length) {
-    const empty = document.createElement('div');
-    empty.className = 'empty-box';
-    empty.textContent = data.seconds == null ? '这一天尚未记录。' : '这一天暂未观测到远程游玩连接。';
+    const empty = document.createElement('p');
+    empty.className = 'empty-text';
+    empty.textContent = data.seconds == null ? '这一天尚未记录' : '今日暂无远程游玩记录';
     root.append(empty);
     return;
   }
@@ -377,19 +357,16 @@ function renderSchedule(id, data, compact) {
   root.append(wrap);
 
   const list = document.createElement('div');
-  list.className = 'period-list';
-  const visible = compact ? periods.slice(-4) : periods;
-  visible.forEach(row => {
+  list.className = 'inset-list';
+  (compact ? periods.slice(-4) : periods).forEach(row => {
     const item = document.createElement('div');
-    item.className = 'period-row';
+    item.className = 'list-row';
     const left = document.createElement('div');
     const rng = document.createElement('strong');
     rng.textContent = `${timeOfDay(row.start, data.start)} — ${row.ongoing ? '进行中' : timeOfDay(row.end, data.start, true)}`;
-    const sub = document.createElement('small');
-    sub.textContent = row.ongoing ? '正在连接' : '已观测游玩区间';
-    left.append(rng, sub);
+    left.append(rng);
     const dur = document.createElement('span');
-    dur.className = 'period-dur';
+    dur.className = 'list-right';
     dur.textContent = duration(row.seconds);
     item.append(left, dur);
     list.append(item);
@@ -426,58 +403,42 @@ async function loadRecords() {
   text('period-meta', `${d.sessionCount} 段连接`);
   text('period-sent', bytes(d.sentBytes));
   text('period-received', bytes(d.receivedBytes));
-  text('session-count', `${d.sessionCount} 段`);
+  text('session-count', `${d.sessionCount}`);
   drawChart('record-chart', d.bars, period, true);
   $('next').disabled = d.end >= today();
   $('daily-play-card').hidden = period !== 'day';
   if (period === 'day') {
-    text('daily-play-title', d.start === today() ? '今天的游玩时段' : `${d.start} 游玩时段`);
-    text('daily-play-count', `${(d.playPeriods || []).length} 个时段`);
+    text('daily-play-title', d.start === today() ? '今日游玩时段' : `${d.start}`);
+    text('daily-play-count', `${(d.playPeriods || []).length} 段`);
     renderSchedule('day-schedule', d, false);
   }
   const root = $('sessions');
   root.replaceChildren();
   if (!d.sessions.length) {
-    const empty = document.createElement('div');
-    empty.className = 'empty-box';
-    empty.textContent = d.seconds == null ? '该时段尚未记录。' : '该时段没有观测到连接。';
+    const empty = document.createElement('p');
+    empty.className = 'empty-text';
+    empty.textContent = d.seconds == null ? '该时段尚未记录' : '该时段无连接记录';
     root.append(empty);
   } else {
     d.sessions.slice(0, 60).forEach(row => {
-      const card = document.createElement('div');
-      card.className = 'session-card';
-      const top = document.createElement('div');
-      top.className = 'session-top';
-      const t = document.createElement('strong');
-      t.textContent = period === 'day'
+      const item = document.createElement('div');
+      item.className = 'list-row';
+      const left = document.createElement('div');
+      const rng = document.createElement('strong');
+      rng.textContent = period === 'day'
         ? `${timeOfDay(row.start, d.start)} — ${timeOfDay(row.end, d.start, true)}`
         : `${when(row.start)} — ${when(row.end)}`;
+      const ip = document.createElement('small');
+      ip.textContent = row.address;
+      left.append(rng, ip);
       const dur = document.createElement('span');
-      dur.className = 'period-dur';
+      dur.className = 'list-right';
       dur.textContent = duration(row.seconds);
-      top.append(t, dur);
-      card.append(top);
-      if (period === 'day') {
-        const track = document.createElement('div');
-        track.className = 'mini-track';
-        const s0 = new Date(d.start + 'T00:00:00+08:00').getTime() / 1000;
-        row.segments.forEach(([a, b]) => {
-          const seg = document.createElement('div');
-          seg.className = 'mini-seg';
-          seg.style.left = `${(a - s0) / 864}%`;
-          seg.style.width = `${Math.max(0.5, (b - a) / 864)}%`;
-          track.append(seg);
-        });
-        card.append(track);
-      }
-      const addr = document.createElement('span');
-      addr.className = 'session-ip';
-      addr.textContent = row.address;
-      card.append(addr);
-      root.append(card);
+      item.append(left, dur);
+      root.append(item);
     });
   }
-  text('coverage-note', `${d.coverageStartedAt ? '记录始于 ' + when(d.coverageStartedAt, true) + ' · ' : ''}保留最近 400 天。`);
+  text('coverage-note', d.coverageStartedAt ? `始于 ${when(d.coverageStartedAt, true)}` : '');
 }
 
 function movePeriod(step) {
@@ -510,7 +471,7 @@ async function runBrowserSpeed() {
       headers: internet ? {} : headers,
     };
     timeout = setTimeout(() => testController.abort(), 60000);
-    text('browser-test-state', '正在测量响应时间…');
+    text('browser-test-state', '正在测量响应…');
     const times = [];
     for (let n = 0; n < 5; n++) {
       const s = performance.now();
@@ -520,7 +481,7 @@ async function runBrowserSpeed() {
       await r.arrayBuffer();
       times.push(performance.now() - s);
     }
-    text('browser-test-state', '正在测试下载速度…');
+    text('browser-test-state', '正在测试下载…');
     let s = performance.now();
     let r = await fetch(internet ? 'https://speed.cloudflare.com/__down?bytes=' + setup.downloadBytes : '/api/speed/download', opts);
     if (!r.ok) throw Error('下载测试未完成');
@@ -529,7 +490,7 @@ async function runBrowserSpeed() {
     if (buf.byteLength !== setup.downloadBytes) throw Error('下载数据不完整');
     const down = (buf.byteLength * 8) / elapsed / 1e6;
 
-    text('browser-test-state', '正在测试上传速度…');
+    text('browser-test-state', '正在测试上传…');
     const payload = new Uint8Array(setup.uploadBytes);
     for (let n = 0; n < payload.length; n += 65536) {
       crypto.getRandomValues(payload.subarray(n, Math.min(n + 65536, payload.length)));
@@ -544,19 +505,15 @@ async function runBrowserSpeed() {
       body: payload,
     });
     if (!r.ok) throw Error('上传测试未完成');
-    if (internet) {
-      await r.arrayBuffer();
-    } else {
-      const accepted = await r.json();
-      if (accepted.bytes !== payload.length) throw Error('上传数据不完整');
-    }
+    if (internet) await r.arrayBuffer();
+    else { const accepted = await r.json(); if (accepted.bytes !== payload.length) throw Error('上传数据不完整'); }
     elapsed = (performance.now() - s) / 1000;
     const up = (payload.length * 8) / elapsed / 1e6;
     times.sort((a, b) => a - b);
     await api('/speed/result', { downloadMbps: down, uploadMbps: up, latencyMs: times[2], kind }, { headers });
-    toast(internet ? '互联网测速已保存' : '网页隧道测速已保存');
+    toast('测速已保存');
   } catch (e) {
-    toast(e.name === 'AbortError' ? '测速已取消' : e.message);
+    toast(e.name === 'AbortError' ? '已取消测速' : e.message);
   } finally {
     clearTimeout(timeout);
     testing = false;
@@ -567,17 +524,11 @@ async function runBrowserSpeed() {
 }
 
 /* Stream Doctor */
-function setTone(id, tone) {
-  const el = $(id);
-  if (!el) return;
-  el.classList.remove('good', 'warn', 'bad');
-  if (tone) el.classList.add(tone);
-}
-
 function renderDoctor(payload) {
   const r = payload?.result;
   if (!r) {
-    setStatusPill('doctor-badge', payload?.running ? '体检中…' : '待体检', payload?.running ? 'warn' : '');
+    setDot('doctor-dot', payload?.running ? 'warn' : '');
+    text('doctor-badge', payload?.running ? '体检中' : '待体检');
     return;
   }
   const ps5 = r.ps5Diagnose?.concurrent_ping_stats?.target_ps5;
@@ -590,47 +541,49 @@ function renderDoctor(payload) {
     const good = ps5.loss_pct === 0 && ps5.p95_ms < 15;
     const bad = ps5.loss_pct >= 2 || ps5.p95_ms >= 50;
     allGood = allGood && good;
-    setTone('kpi-ps5', good ? 'good' : bad ? 'bad' : 'warn');
-    text('doctor-ps5', `${ps5.avg_ms} ms · ${ps5.loss_pct}%`);
-    text('doctor-ps5-detail', `${r.ps5Target || 'PS5'} · P95 ${ps5.p95_ms}ms · 抖动 ${ps5.jitter_ms}ms`);
+    setValTone('doctor-ps5', good ? 'good' : bad ? 'bad' : 'warn');
+    text('doctor-ps5', `${ps5.avg_ms} ms`);
+    text('doctor-ps5-detail', `${r.ps5Target || 'PS5'} · 丢包 ${ps5.loss_pct}% · P95 ${ps5.p95_ms}ms`);
   } else {
-    setTone('kpi-ps5', 'warn');
+    setValTone('doctor-ps5', 'warn');
     allGood = false;
     text('doctor-ps5', '未测得');
-    text('doctor-ps5-detail', r.ps5Target ? `目标 ${r.ps5Target} 未响应` : '未配置目标');
+    text('doctor-ps5-detail', r.ps5Target ? `${r.ps5Target} 未响应` : '未配置目标');
   }
 
   if (gw) {
     const good = gw.loss_pct === 0 && gw.p95_ms < 20;
     allGood = allGood && good;
-    setTone('kpi-gw', good ? 'good' : 'warn');
-    text('doctor-gw', `${gw.avg_ms} ms · ${gw.loss_pct}%`);
-    text('doctor-gw-detail', `P95 ${gw.p95_ms}ms · 最大 ${gw.max_ms}ms`);
+    setValTone('doctor-gw', good ? 'good' : 'warn');
+    text('doctor-gw', `${gw.avg_ms} ms`);
+    text('doctor-gw-detail', `丢包 ${gw.loss_pct}% · P95 ${gw.p95_ms}ms`);
   }
 
   if (wifi.connected) {
     const good = wifi.band === '5GHz' && (wifi.rssi_dbm ?? -99) >= -68;
-    setTone('kpi-wifi', good ? 'good' : 'warn');
+    setValTone('doctor-wifi', good ? 'good' : 'warn');
     text('doctor-wifi', `${wifi.band || ''} CH ${wifi.channel || '-'}`);
-    text('doctor-wifi-detail', `${wifi.width_mhz || '-'}MHz · ${wifi.rssi_dbm ?? '-'} dBm · SNR ${wifi.snr_db ?? '-'} dB`);
+    text('doctor-wifi-detail', `${wifi.rssi_dbm ?? '-'} dBm · SNR ${wifi.snr_db ?? '-'} dB`);
   } else {
-    setTone('kpi-wifi', 'good');
-    text('doctor-wifi', '有线连接');
-    text('doctor-wifi-detail', '当前未使用 Wi-Fi');
+    setValTone('doctor-wifi', 'good');
+    text('doctor-wifi', '有线');
+    text('doctor-wifi-detail', '非无线连接');
   }
 
   if (v6First) {
     const good = v6First.loss_pct === 0 && v6First.avg_ms < 40;
-    setTone('kpi-v6', good ? 'good' : 'warn');
-    text('doctor-v6', `${v6First.avg_ms} ms · ${v6First.loss_pct}%`);
-    text('doctor-v6-detail', `阿里 DNSv6 · P95 ${v6First.p95_ms}ms`);
+    setValTone('doctor-v6', good ? 'good' : 'warn');
+    text('doctor-v6', `${v6First.avg_ms} ms`);
+    text('doctor-v6-detail', `阿里 DNSv6 · 丢包 ${v6First.loss_pct}%`);
   } else {
-    setTone('kpi-v6', 'warn');
-    text('doctor-v6', '未测得');
+    setValTone('doctor-v6', 'warn');
+    text('doctor-v6', '—');
     text('doctor-v6-detail', '基准不可用');
   }
 
-  setStatusPill('doctor-badge', allGood ? '全链路健康' : '发现波动', allGood ? 'good' : 'warn');
+  setDot('doctor-dot', allGood ? 'good' : 'warn');
+  text('doctor-badge', allGood ? '健康' : '存在波动');
+
   const box = $('doctor-findings');
   box.replaceChildren();
   const findings = [...(r.local?.summary_findings || [])];
@@ -639,17 +592,17 @@ function renderDoctor(payload) {
   }
   findings.forEach(item => {
     const row = document.createElement('div');
+    row.className = 'finding-row';
+    const dot = document.createElement('span');
     const bad = item.includes('[严重]') || item.includes('失败');
     const warn = item.includes('[警告]') || item.includes('抖动') || item.includes('丢包');
-    row.className = 'finding-item ' + (bad ? 'bad' : warn ? 'warn' : '');
-    const dot = document.createElement('span');
-    dot.className = 'dot';
+    dot.className = 'dot ' + (bad ? 'bad' : warn ? 'warn' : 'good');
     const txt = document.createElement('span');
     txt.textContent = item.replace(/^\[(OK|警告|严重|PS5)\]\s*/, '');
     row.append(dot, txt);
     box.append(row);
   });
-  text('doctor-state', `最近体检于 ${when(r.checkedAt, true)}`);
+  text('doctor-state', `更新于 ${when(r.checkedAt, true)}`);
 }
 
 async function loadDoctorLatest() {
@@ -663,9 +616,9 @@ async function loadDoctorLatest() {
 /* Events */
 function parseEventLine(line) {
   const m = line.match(/^(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2})\s{2,}(\S+)(?:\s{2,}(.*))?$/);
-  if (!m) return { time: '', kind: '日志', tone: 'neutral', detail: line };
+  if (!m) return { time: '', kind: '日志', tone: '', detail: line };
   const [, t, kind, detail = ''] = m;
-  let tone = 'neutral';
+  let tone = '';
   if (kind.includes('转发')) tone = 'good';
   else if (kind.includes('拒绝') || kind.includes('错误')) tone = 'bad';
   else if (kind.includes('启动')) tone = 'accent';
@@ -677,27 +630,26 @@ function renderEvents() {
   root.replaceChildren();
   const parsed = eventsCache.map(parseEventLine);
   const filtered = eventFilter === 'all' ? parsed : parsed.filter(e => e.tone === eventFilter);
-  text('events-count', `${filtered.length} 条`);
   if (!filtered.length) {
-    const empty = document.createElement('div');
-    empty.className = 'empty-box';
-    empty.textContent = eventFilter === 'all' ? '暂无转发事件记录。' : '当前筛选条件下没有记录。';
-    root.append(empty);
+    const p = document.createElement('p');
+    p.className = 'empty-text';
+    p.textContent = eventFilter === 'all' ? '暂无转发事件' : '当前筛选无记录';
+    root.append(p);
     return;
   }
   filtered.forEach(ev => {
     const row = document.createElement('div');
     row.className = 'event-row';
     const tm = document.createElement('span');
-    tm.className = 'event-time';
+    tm.className = 'ev-time';
     tm.textContent = ev.time || '—';
-    const badge = document.createElement('span');
-    badge.className = 'ev-tag ' + ev.tone;
-    badge.textContent = ev.kind;
-    const detail = document.createElement('span');
-    detail.className = 'event-detail';
-    detail.textContent = ev.detail;
-    row.append(tm, badge, detail);
+    const kd = document.createElement('span');
+    kd.className = 'ev-kind ' + ev.tone;
+    kd.textContent = ev.kind;
+    const dt = document.createElement('span');
+    dt.className = 'ev-detail';
+    dt.textContent = ev.detail;
+    row.append(tm, kd, dt);
     root.append(row);
   });
 }
@@ -712,7 +664,7 @@ async function loadEvents() {
     const root = $('relay-events');
     root.replaceChildren();
     const p = document.createElement('p');
-    p.className = 'msg-error';
+    p.className = 'feedback error';
     p.textContent = e.message;
     root.append(p);
   }
@@ -720,11 +672,6 @@ async function loadEvents() {
 
 /* Console Settings */
 const consoleUI = { loaded: false, busy: false, dirty: false, hostId: '', name: '', automatic: true, devices: [], scanTimer: null, scanning: false, serial: 0 };
-
-function notice(id, message) {
-  text(id, message || '');
-  $(id).hidden = !message;
-}
 
 function resetConsole() {
   clearTimeout(consoleUI.scanTimer);
@@ -736,6 +683,7 @@ function resetConsole() {
   consoleUI.scanning = false;
   $('console-controls').disabled = true;
   $('console-devices').replaceChildren();
+  $('console-devices').hidden = true;
   notice('console-message', '');
   notice('console-error', '');
 }
@@ -749,9 +697,8 @@ function consoleButtons() {
 
 function renderConsole(data, force = false) {
   text('console-current-ip', data.address);
-  text('console-mode-badge', data.automatic ? '自动跟随' : '手动模式');
   const watch = data.watch;
-  const detail = !data.automatic ? '自动切换已关闭，当前地址保持不变。' : watch?.message || '已开启自动发现，每 30 秒后台巡检。';
+  const detail = !data.automatic ? '自动切换已关闭' : watch?.message || '每 30 秒后台巡检两个网段';
   text('console-watch', detail + (watch?.checkedAt && data.automatic ? ' · ' + when(watch.checkedAt) : ''));
   consoleUI.automatic = data.automatic;
   if (force || !consoleUI.dirty) {
@@ -783,20 +730,21 @@ async function loadConsole(force = false) {
 function renderConsoleDevices() {
   const root = $('console-devices');
   root.replaceChildren();
+  root.hidden = !consoleUI.devices.length;
   consoleUI.devices.forEach(dev => {
     const selected = dev.hostId === consoleUI.hostId && dev.address === $('console-ip').value.trim();
     const row = document.createElement('div');
-    row.className = 'item-row' + (selected ? ' selected' : '');
+    row.className = 'list-row';
     const info = document.createElement('div');
     const nm = document.createElement('strong');
     nm.textContent = `${dev.name} · ${dev.state}`;
-    const meta = document.createElement('p');
+    const meta = document.createElement('small');
     meta.textContent = `${dev.address} · ID ${dev.hostId}`;
     info.append(nm, meta);
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'btn btn-sm ' + (selected ? 'btn-primary' : 'btn-secondary');
-    btn.textContent = selected ? '已选择' : '选择';
+    btn.className = (selected ? 'btn-white' : 'btn-subtle') + ' sm';
+    btn.textContent = selected ? '已选' : '选择';
     btn.onclick = () => {
       consoleUI.hostId = dev.hostId;
       consoleUI.name = dev.name;
@@ -818,9 +766,7 @@ function showConsoleScan(data) {
   consoleButtons();
   text(
     'console-search-state',
-    data.running
-      ? '正在搜索两个网段…'
-      : data.error || (!data.finishedAt ? '点击搜索由家中 Mac 探测两个网段。' : consoleUI.devices.length ? `找到 ${consoleUI.devices.length} 台 PS5 · ${when(data.finishedAt)}` : '两个网段内未找到在线或联网待机的 PS5。')
+    data.running ? '正在扫描两个网段…' : data.error || (!data.finishedAt ? '搜索 192.168.12.x 与 192.168.2.x' : consoleUI.devices.length ? `找到 ${consoleUI.devices.length} 台 PS5 · ${when(data.finishedAt)}` : '未找到在线或联网待机的 PS5')
   );
   clearTimeout(consoleUI.scanTimer);
   if (data.running && auth) consoleUI.scanTimer = setTimeout(resumeConsoleSearch, 1200);
@@ -829,8 +775,8 @@ function showConsoleScan(data) {
 async function resumeConsoleSearch() {
   if (!auth) return;
   try {
-    const result = await api('/console/discovery');
-    if (auth) showConsoleScan(result);
+    const res = await api('/console/discovery');
+    if (auth) showConsoleScan(res);
   } catch {}
 }
 
@@ -840,17 +786,14 @@ async function saveConsole(modeOnly) {
   consoleUI.serial++;
   consoleButtons();
   notice('console-error', '');
-  notice('console-message', modeOnly ? '正在切换跟随模式…' : '正在验证 PS5 身份并重载转发…');
+  notice('console-message', modeOnly ? '正在保存…' : '正在验证并应用…');
   const payload = { automatic: $('console-auto').checked };
-  if (!modeOnly) {
-    payload.address = $('console-ip').value.trim();
-    payload.hostId = consoleUI.hostId;
-  }
+  if (!modeOnly) { payload.address = $('console-ip').value.trim(); payload.hostId = consoleUI.hostId; }
   try {
-    const result = await api(modeOnly ? '/console/mode' : '/console/apply', payload);
+    const res = await api(modeOnly ? '/console/mode' : '/console/apply', payload);
     if (!auth) return;
-    renderConsole(result, true);
-    notice('console-message', modeOnly ? (result.automatic ? '已开启自动发现与跟随。' : '已切换为手动模式。') : '已验证 PS5 身份并应用新目标。');
+    renderConsole(res, true);
+    notice('console-message', modeOnly ? (res.automatic ? '已开启自动跟随' : '已切换为手动模式') : '已应用新目标并重载转发');
     await refresh();
   } catch (e) {
     if (auth) {
@@ -878,51 +821,48 @@ function renderAccess(data) {
   accessUI.loaded = true;
   accessUI.openAccess = !!data.openAccess;
   accessUI.devices = data.devices || [];
-  setStatusPill('access-mode-badge', accessUI.openAccess ? '开放模式' : '白名单保护', accessUI.openAccess ? 'warn' : 'good');
-  text('access-mode-desc', accessUI.openAccess ? '当前允许所有公网 IPv6 连入转发端口，由 PS5 自身账号认证保护。' : '已启用严格白名单，仅下方登记的公网 IPv6 可连入家中 PS5。');
+  text('access-mode-desc', accessUI.openAccess ? '允许所有公网 IPv6 连入（由 PS5 账号验证保护）' : '仅允许下方白名单中的公网 IPv6 连入');
   updateAccessBtns();
-  text('access-count', `${accessUI.devices.length} 台`);
+  text('access-count', `${accessUI.devices.length} 台设备`);
   const root = $('access-devices');
   root.replaceChildren();
   if (!accessUI.devices.length) {
-    const empty = document.createElement('div');
-    empty.className = 'empty-box';
-    empty.textContent = '暂未登记白名单设备。';
-    root.append(empty);
+    const p = document.createElement('p');
+    p.className = 'empty-text';
+    p.textContent = '暂无白名单设备';
+    root.append(p);
     return;
   }
   accessUI.devices.forEach(dev => {
     const row = document.createElement('div');
-    row.className = 'item-row';
+    row.className = 'list-row';
     const info = document.createElement('div');
     const nm = document.createElement('strong');
     nm.textContent = dev.name;
-    const ip = document.createElement('p');
+    const ip = document.createElement('small');
     ip.textContent = dev.address;
     info.append(nm, ip);
     const acts = document.createElement('div');
-    acts.className = 'item-actions';
+    acts.className = 'row-actions';
     const cp = document.createElement('button');
     cp.type = 'button';
-    cp.className = 'btn btn-secondary btn-sm';
+    cp.className = 'btn-subtle sm';
     cp.textContent = '复制';
-    cp.onclick = async () => {
-      try { await navigator.clipboard.writeText(dev.address); toast('已复制白名单 IPv6'); } catch { toast('复制失败'); }
-    };
+    cp.onclick = async () => { try { await navigator.clipboard.writeText(dev.address); toast('已复制 IPv6'); } catch { toast('复制失败'); } };
     const rm = document.createElement('button');
     rm.type = 'button';
-    rm.className = 'btn btn-danger btn-sm';
+    rm.className = 'btn-danger sm';
     rm.textContent = '移除';
     rm.onclick = async () => {
       if (accessUI.busy) return;
       accessUI.busy = true;
       updateAccessBtns();
       notice('access-error', '');
-      notice('access-message', '正在移除并重载转发…');
+      notice('access-message', '正在移除…');
       try {
         const res = await api('/access/remove', { address: dev.address });
         renderAccess(res);
-        notice('access-message', '已移除设备并生效。');
+        notice('access-message', '已移除设备');
       } catch (e) {
         notice('access-message', '');
         notice('access-error', e.message);
@@ -950,17 +890,17 @@ async function loadAccess() {
 async function switchAccessMode(nextOpen) {
   if (accessUI.busy || !accessUI.loaded || nextOpen === accessUI.openAccess) return;
   if (!nextOpen && !accessUI.devices.length) {
-    notice('access-error', '白名单为空时切换为受限模式会拒绝全部外部连接，请先添加至少一台设备。');
+    notice('access-error', '白名单为空，请先添加至少一台设备再切换');
     return;
   }
   accessUI.busy = true;
   updateAccessBtns();
   notice('access-error', '');
-  notice('access-message', '正在切换访问模式并重载转发…');
+  notice('access-message', '正在切换模式并重载转发…');
   try {
     const res = await api('/access/mode', { openAccess: nextOpen });
     renderAccess(res);
-    notice('access-message', res.openAccess ? '已切换为开放模式。' : '已切换为白名单保护模式。');
+    notice('access-message', res.openAccess ? '已切换为开放模式' : '已切换为白名单模式');
   } catch (e) {
     notice('access-message', '');
     notice('access-error', e.message);
@@ -975,26 +915,23 @@ async function loadConfigHistory() {
   const root = $('bitrate-history');
   root.replaceChildren();
   if (!rows.length) {
-    const empty = document.createElement('div');
-    empty.className = 'empty-box';
-    empty.textContent = '暂无已保存的串流参数记录。';
-    root.append(empty);
+    const p = document.createElement('p');
+    p.className = 'empty-text';
+    p.textContent = '暂无保存记录';
+    root.append(p);
     return;
   }
   rows.forEach(row => {
-    const tile = document.createElement('div');
-    tile.className = 'history-tile';
+    const item = document.createElement('div');
+    item.className = 'list-row';
+    const left = document.createElement('div');
     const title = document.createElement('strong');
     title.textContent = `${row.kbps.toLocaleString()} kbps · ${row.resolution} / ${row.fps} FPS`;
-    const tm = document.createElement('time');
-    tm.textContent = when(row.savedAt, true);
-    tile.append(title, tm);
-    if (row.note) {
-      const note = document.createElement('p');
-      note.textContent = row.note;
-      tile.append(note);
-    }
-    root.append(tile);
+    const sub = document.createElement('small');
+    sub.textContent = row.note ? `${when(row.savedAt, true)} · ${row.note}` : when(row.savedAt, true);
+    left.append(title, sub);
+    item.append(left);
+    root.append(item);
   });
 }
 
@@ -1004,14 +941,14 @@ function setPasswordVisible(visible) {
   $('toggle-password').querySelector('use').setAttribute('href', visible ? '#i-eye-off' : '#i-eye');
 }
 
-/* Event Bindings */
+/* Bindings */
 $('toggle-password').onclick = () => setPasswordVisible($('password').type === 'password');
 
 $('login-form').onsubmit = async e => {
   e.preventDefault();
   const btn = e.submitter;
   btn.disabled = true;
-  text('login-error', '');
+  notice('login-error', '');
   try {
     const res = await api('/login', { username: $('username').value.trim(), password: $('password').value });
     csrf = res.csrf;
@@ -1019,57 +956,38 @@ $('login-form').onsubmit = async e => {
     setPasswordVisible(false);
     await signIn();
   } catch (err) {
-    text('login-error', err.message);
+    notice('login-error', err.message);
   } finally {
     btn.disabled = false;
   }
 };
 
-async function doLogout() {
+$('logout').onclick = async () => {
   try {
     await api('/logout', {});
     signedOut();
     const s = await api('/session');
     csrf = s.csrf;
-  } catch (e) {
-    toast(e.message);
-  }
-}
-$('logout').onclick = doLogout;
-$('logout-side').onclick = doLogout;
+  } catch (e) { toast(e.message); }
+};
 
 $('copy-ip').onclick = async () => {
   const btn = $('copy-ip');
   try {
     await navigator.clipboard.writeText(dashboard.relay.host);
-    btn.querySelector('span').textContent = '已复制 ✓';
+    btn.querySelector('span').textContent = '已复制';
     toast('公网 IPv6 已复制');
-    setTimeout(() => { btn.querySelector('span').textContent = '复制地址'; }, 1800);
-  } catch {
-    toast('复制失败，请长按上方地址复制');
-  }
+    setTimeout(() => { btn.querySelector('span').textContent = '复制 IPv6'; }, 1600);
+  } catch { toast('复制失败，请长按地址复制'); }
 };
 
 document.querySelectorAll('[data-tab]').forEach(el => {
-  el.onclick = e => {
-    e.preventDefault();
-    switchTab(el.dataset.tab);
-  };
+  el.onclick = e => { e.preventDefault(); switchTab(el.dataset.tab); };
 });
-
 document.querySelectorAll('[data-period]').forEach(btn => {
-  btn.onclick = () => {
-    period = btn.dataset.period;
-    setPeriod();
-  };
+  btn.onclick = () => { period = btn.dataset.period; setPeriod(); };
 });
-
-$('record-date').onchange = () => {
-  if ($('record-date').value) {
-    anchor = $('record-date').value;
-    setPeriod();
-  }
-};
+$('record-date').onchange = () => { if ($('record-date').value) { anchor = $('record-date').value; setPeriod(); } };
 $('previous').onclick = () => movePeriod(-1);
 $('next').onclick = () => movePeriod(1);
 function openToday() {
@@ -1085,12 +1003,10 @@ $('open-today').onclick = openToday;
 $('home-test').onclick = async () => {
   try {
     await api('/home-speed', {});
-    toast('已启动家中宽带直连测速');
+    toast('已发起家中宽带测速');
     $('home-test').disabled = true;
     setTimeout(refresh, 1800);
-  } catch (e) {
-    toast(e.message);
-  }
+  } catch (e) { toast(e.message); }
 };
 
 $('tab-speed-cf').onclick = () => {
@@ -1114,21 +1030,23 @@ $('doctor-run').onclick = async () => {
   const btn = $('doctor-run');
   btn.disabled = true;
   btn.classList.add('loading');
-  btn.querySelector('.btn-text').textContent = '探测中…';
-  setStatusPill('doctor-badge', '体检中…', 'warn');
-  text('doctor-state', '正在并发探测家里 Wi-Fi、网关第一跳、公网 IPv6 与 PS5 内网延迟（约 10–15 秒）…');
+  btn.querySelector('.btn-text').textContent = '体检中…';
+  setDot('doctor-dot', 'warn');
+  text('doctor-badge', '探测中');
+  text('doctor-state', '正在并发探测 Wi-Fi、网关第一跳、公网 IPv6 与 PS5 内网…');
   try {
     const data = await api('/doctor/check', {});
     renderDoctor(data);
     toast('串流网络体检完成');
   } catch (e) {
-    setStatusPill('doctor-badge', '体检失败', 'bad');
+    setDot('doctor-dot', 'bad');
+    text('doctor-badge', '失败');
     text('doctor-state', e.message);
     toast(e.message);
   } finally {
     btn.disabled = false;
     btn.classList.remove('loading');
-    btn.querySelector('.btn-text').textContent = '开始体检';
+    btn.querySelector('.btn-text').textContent = '一键体检';
   }
 };
 
@@ -1148,17 +1066,13 @@ $('console-search').onclick = async () => {
   if (consoleUI.scanning || consoleUI.busy) return;
   consoleUI.scanning = true;
   consoleButtons();
-  text('console-search-state', '正在启动搜索…');
+  text('console-search-state', '正在搜索…');
   notice('console-error', '');
   try {
     const res = await api('/console/discover', {});
     if (auth) showConsoleScan(res);
   } catch (e) {
-    if (auth) {
-      consoleUI.scanning = false;
-      consoleButtons();
-      notice('console-error', e.message);
-    }
+    if (auth) { consoleUI.scanning = false; consoleButtons(); notice('console-error', e.message); }
   }
 };
 $('console-apply').onclick = () => saveConsole(false);
@@ -1174,13 +1088,13 @@ $('access-add-form').onsubmit = async e => {
   accessUI.busy = true;
   updateAccessBtns();
   notice('access-error', '');
-  notice('access-message', '正在验证并添加设备…');
+  notice('access-message', '正在添加…');
   try {
     const res = await api('/access/add', { name: $('access-name').value.trim(), address: $('access-ip').value.trim() });
     $('access-name').value = '';
     $('access-ip').value = '';
     renderAccess(res);
-    notice('access-message', '已添加白名单设备。');
+    notice('access-message', '已添加白名单设备');
   } catch (err) {
     notice('access-message', '');
     notice('access-error', err.message);
@@ -1192,12 +1106,8 @@ $('access-add-form').onsubmit = async e => {
 };
 
 $('copy-recommendation').onclick = async () => {
-  try {
-    await navigator.clipboard.writeText(String(dashboard.recommendation.bitrateKbps));
-    toast('建议码率已复制');
-  } catch {
-    toast('复制失败');
-  }
+  try { await navigator.clipboard.writeText(String(dashboard.recommendation.bitrateKbps)); toast('已复制建议码率'); }
+  catch { toast('复制失败'); }
 };
 $('apply-recommendation').onclick = () => {
   const a = dashboard?.recommendation;
@@ -1205,7 +1115,7 @@ $('apply-recommendation').onclick = () => {
   $('bitrate').value = a.bitrateKbps;
   if (a.resolution) $('resolution').value = a.resolution;
   if (a.fps) $('fps').value = String(a.fps);
-  toast('已填入右侧表单，可补充备注后保存');
+  toast('已填入参数表单');
 };
 
 $('bitrate-form').onsubmit = async e => {
@@ -1220,14 +1130,11 @@ $('bitrate-form').onsubmit = async e => {
       note: $('bitrate-note').value.trim(),
     });
     initializedSettings = true;
-    toast('串流参数已保存');
+    toast('已保存参数记录');
     await refresh();
     await loadConfigHistory();
-  } catch (err) {
-    toast(err.message);
-  } finally {
-    btn.disabled = false;
-  }
+  } catch (err) { toast(err.message); }
+  finally { btn.disabled = false; }
 };
 
 $('account-form').onsubmit = async e => {
@@ -1235,7 +1142,7 @@ $('account-form').onsubmit = async e => {
   const btn = e.submitter;
   btn.disabled = true;
   notice('account-error', '');
-  notice('account-message', '正在保存账号设置…');
+  notice('account-message', '正在保存…');
   try {
     const res = await api('/account', {
       currentPassword: $('account-current-pw').value,
@@ -1246,34 +1153,27 @@ $('account-form').onsubmit = async e => {
     $('account-new-pw').value = '';
     if (res.changed) {
       text('player-name', res.username);
-      text('side-user', res.username);
-      notice('account-message', '账号设置已更新，其他设备需重新登录。');
+      notice('account-message', '已更新，其他设备需重新登录');
       await refresh();
     } else {
-      notice('account-message', '账号与密码未发生变化。');
+      notice('account-message', '账号与密码未变更');
     }
   } catch (err) {
     notice('account-message', '');
     notice('account-error', err.message);
-  } finally {
-    btn.disabled = false;
-  }
+  } finally { btn.disabled = false; }
 };
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && testing) testController?.abort();
   if (!document.hidden && auth) refresh();
 });
-setInterval(() => {
-  if (auth && !document.hidden) refresh();
-}, 10000);
+setInterval(() => { if (auth && !document.hidden) refresh(); }, 10000);
 
 (async () => {
   try {
     const s = await api('/session');
     csrf = s.csrf;
     if (s.authenticated) await signIn();
-  } catch (e) {
-    text('login-error', e.message);
-  }
+  } catch (e) { notice('login-error', e.message); }
 })();
