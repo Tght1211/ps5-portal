@@ -191,22 +191,32 @@ $('console-apply').onclick=()=>saveConsole(false);
 
 const accessUI={loaded:false,busy:false,openAccess:true,devices:[]};
 function accessNotice(id,msg){text(id,msg||'');$(id).hidden=!msg;}
+function updateAccessButtons(){
+ $('access-mode-open').disabled=accessUI.busy||!accessUI.loaded;
+ $('access-mode-restricted').disabled=accessUI.busy||!accessUI.loaded;
+ $('access-mode-open').classList.toggle('active',accessUI.loaded&&accessUI.openAccess);
+ $('access-mode-restricted').classList.toggle('active',accessUI.loaded&&!accessUI.openAccess);
+}
 function renderAccess(data){
  accessUI.loaded=true;accessUI.openAccess=!!data.openAccess;accessUI.devices=data.devices||[];
- text('access-mode-badge',accessUI.openAccess?'开放模式':'白名单模式');
- text('access-mode-desc',accessUI.openAccess?'当前允许所有公网 IPv6 连入转发端口（由 PS5 账号验证保护）。切换为白名单模式后仅下方登记的 IPv6 可连入。':'当前仅允许下方登记的公网 IPv6 设备连入家中 PS5 转发端口。');
- text('access-toggle-mode',accessUI.openAccess?'切换为白名单模式':'切换为开放模式');
- $('access-toggle-mode').disabled=accessUI.busy;
- text('access-count',`${accessUI.devices.length} 台`);
+ const badge=$('access-mode-badge');
+ badge.textContent=accessUI.openAccess?'开放模式':'白名单保护';
+ badge.className='pill '+(accessUI.openAccess?'warn':'good');
+ text('access-mode-desc',accessUI.openAccess?'当前允许所有公网 IPv6 连入转发端口（由 PS5 账号验证保护）。如需严格限制来源，可切至白名单模式。':'已启用严格白名单：仅下方已登记的公网 IPv6 设备可连入家中 PS5。');
+ updateAccessButtons();
+ text('access-count',`已登记 ${accessUI.devices.length} 台设备`);
  const root=$('access-devices');root.replaceChildren();
- if(!accessUI.devices.length){const p=document.createElement('p');p.className='fine';p.textContent='暂未登记白名单设备。';root.append(p);return;}
+ if(!accessUI.devices.length){const empty=document.createElement('div');empty.className='empty-pill';empty.textContent='暂未登记白名单设备，可在下方添加公网 IPv6。';root.append(empty);return;}
  for(const dev of accessUI.devices){
-  const row=document.createElement('div');row.className='console-device';
+  const row=document.createElement('div');row.className='device-tile';
   const info=document.createElement('div'),name=document.createElement('strong'),ip=document.createElement('p');
   name.textContent=dev.name;ip.textContent=dev.address;info.append(name,ip);
-  const rm=document.createElement('button');rm.type='button';rm.className='text-button danger-text';rm.textContent='移除';
-  rm.onclick=async()=>{if(accessUI.busy)return;accessUI.busy=true;$('access-toggle-mode').disabled=true;accessNotice('access-error','');accessNotice('access-message','正在移除并重载转发…');try{const res=await api('/access/remove',{address:dev.address});renderAccess(res);accessNotice('access-message','已移除设备并应用生效。');}catch(e){accessNotice('access-message','');accessNotice('access-error',e.message);}finally{accessUI.busy=false;$('access-toggle-mode').disabled=false;}};
-  row.append(info,rm);root.append(row);
+  const actions=document.createElement('div');actions.className='device-tile-actions';
+  const cp=document.createElement('button');cp.type='button';cp.className='chip-btn';cp.textContent='复制';
+  cp.onclick=async()=>{try{await navigator.clipboard.writeText(dev.address);toast('已复制白名单 IPv6');}catch{toast('复制失败');}};
+  const rm=document.createElement('button');rm.type='button';rm.className='chip-btn danger';rm.textContent='移除';
+  rm.onclick=async()=>{if(accessUI.busy)return;accessUI.busy=true;updateAccessButtons();accessNotice('access-error','');accessNotice('access-message','正在移除并重载转发…');try{const res=await api('/access/remove',{address:dev.address});renderAccess(res);accessNotice('access-message','已移除设备并生效。');}catch(e){accessNotice('access-message','');accessNotice('access-error',e.message);}finally{accessUI.busy=false;updateAccessButtons();}};
+  actions.append(cp,rm);row.append(info,actions);root.append(row);
  }
 }
 async function loadAccess(){
@@ -214,55 +224,110 @@ async function loadAccess(){
  try{const data=await api('/access');if(auth)renderAccess(data);}
  catch(e){if(auth)accessNotice('access-error',e.message);}
 }
-$('access-refresh').onclick=()=>{accessNotice('access-error','');accessNotice('access-message','');loadAccess();};
-$('access-toggle-mode').onclick=async()=>{
- if(accessUI.busy||!accessUI.loaded)return;
- const next=!accessUI.openAccess;
- if(!next&&!accessUI.devices.length){accessNotice('access-error','白名单为空时切换为受限模式会拒绝全部外部连接，请先在下方添加至少一个公网 IPv6 设备。');return;}
- accessUI.busy=true;$('access-toggle-mode').disabled=true;accessNotice('access-error','');accessNotice('access-message','正在切换访问模式并重载转发…');
- try{const res=await api('/access/mode',{openAccess:next});renderAccess(res);accessNotice('access-message',res.openAccess?'已切换为开放模式。':'已切换为白名单模式，仅白名单 IPv6 可连入。');}
+async function switchAccessMode(nextOpen){
+ if(accessUI.busy||!accessUI.loaded||nextOpen===accessUI.openAccess)return;
+ if(!nextOpen&&!accessUI.devices.length){accessNotice('access-error','白名单为空时切换为受限模式会拒绝全部外部连接，请先在下方添加至少一个公网 IPv6 设备。');return;}
+ accessUI.busy=true;updateAccessButtons();accessNotice('access-error','');accessNotice('access-message','正在切换访问模式并重载转发…');
+ try{const res=await api('/access/mode',{openAccess:nextOpen});renderAccess(res);accessNotice('access-message',res.openAccess?'已切换为开放模式。':'已切换为白名单模式，仅白名单 IPv6 可连入。');}
  catch(e){accessNotice('access-message','');accessNotice('access-error',e.message);}
- finally{accessUI.busy=false;$('access-toggle-mode').disabled=false;}
-};
+ finally{accessUI.busy=false;updateAccessButtons();}
+}
+$('access-refresh').onclick=()=>{accessNotice('access-error','');accessNotice('access-message','');loadAccess();};
+$('access-mode-open').onclick=()=>switchAccessMode(true);
+$('access-mode-restricted').onclick=()=>switchAccessMode(false);
 $('access-add-form').onsubmit=async e=>{
  e.preventDefault();if(accessUI.busy)return;
- const btn=e.submitter;btn.disabled=true;accessUI.busy=true;accessNotice('access-error','');accessNotice('access-message','正在验证并添加白名单设备…');
+ const btn=e.submitter;btn.disabled=true;accessUI.busy=true;updateAccessButtons();accessNotice('access-error','');accessNotice('access-message','正在验证并添加白名单设备…');
  try{const res=await api('/access/add',{name:$('access-name').value.trim(),address:$('access-ip').value.trim()});$('access-name').value='';$('access-ip').value='';renderAccess(res);accessNotice('access-message','已添加白名单设备。');}
  catch(err){accessNotice('access-message','');accessNotice('access-error',err.message);}
- finally{accessUI.busy=false;btn.disabled=false;$('access-toggle-mode').disabled=false;}
+ finally{accessUI.busy=false;btn.disabled=false;updateAccessButtons();}
 };
+function parseEventLine(line){
+ const m=line.match(/^(\d{4}-\d{2}-\d{2}\s+\d{2}:\d{2}:\d{2})\s{2,}(\S+)(?:\s{2,}(.*))?$/);
+ if(!m)return {time:'',kind:'日志',tone:'neutral',detail:line};
+ const [,t,kind,detail='']=m;
+ let tone='neutral';
+ if(kind.includes('转发'))tone='good';
+ else if(kind.includes('拒绝')||kind.includes('错误'))tone='bad';
+ else if(kind.includes('启动'))tone='accent';
+ return {time:t.slice(5),kind,tone,detail};
+}
 async function loadEvents(){
  if(!auth)return;
  const root=$('relay-events');
  try{
   const data=await api('/events');const list=data.events||[];root.replaceChildren();
-  if(!list.length){const p=document.createElement('p');p.className='muted';p.textContent='暂无转发事件记录。';root.append(p);return;}
-  for(const line of list){const item=document.createElement('div');item.className='event-line';item.textContent=line;root.append(item);}
+  text('events-count',`${list.length} 条`);
+  if(!list.length){const empty=document.createElement('div');empty.className='empty-pill';empty.textContent='暂无转发事件记录。';root.append(empty);return;}
+  for(const raw of list){
+   const ev=parseEventLine(raw);
+   const row=document.createElement('div');row.className='event-row';
+   const tm=document.createElement('span');tm.className='event-time';tm.textContent=ev.time||'—';
+   const badge=document.createElement('span');badge.className='event-badge '+ev.tone;badge.textContent=ev.kind;
+   const detail=document.createElement('span');detail.className='event-detail';detail.textContent=ev.detail;
+   row.append(tm,badge,detail);root.append(row);
+  }
  }catch(e){root.replaceChildren();const p=document.createElement('p');p.className='error';p.textContent=e.message;root.append(p);}
 }
 $('events-refresh').onclick=()=>loadEvents();
+function setKpiTone(id,tone){const el=$(id);if(!el)return;el.classList.remove('good','warn','bad');if(tone)el.classList.add(tone);}
 function renderDoctor(payload){
- const r=payload?.result;
- if(!r){text('doctor-badge',payload?.running?'体检中…':'待体检');return;}
+ const r=payload?.result;const badge=$('doctor-badge');
+ if(!r){badge.textContent=payload?.running?'体检中…':'待体检';badge.className='pill';return;}
  const ps5=r.ps5Diagnose?.concurrent_ping_stats?.target_ps5;
  const gw=r.local?.gateway_ping?.stats;
  const wifi=r.local?.wifi||{};
+ const v6Map=r.local?.public_ipv6_baseline||{};
+ const v6First=Object.values(v6Map)[0]?.stats;
+ let overallOk=true;
  if(ps5){
-  const ok=ps5.loss_pct===0&&ps5.p95_ms<15;
-  text('doctor-badge',ok?'链路健康':'存在波动');
-  text('doctor-ps5',`${ps5.avg_ms} ms / ${ps5.loss_pct}%`);
-  text('doctor-ps5-detail',`${r.ps5Target||'PS5'} · P95 ${ps5.p95_ms}ms · 最大 ${ps5.max_ms}ms · 抖动 ${ps5.jitter_ms}ms`);
+  const good=ps5.loss_pct===0&&ps5.p95_ms<15;
+  const bad=ps5.loss_pct>=2||ps5.p95_ms>=50;
+  overallOk=overallOk&&good;
+  setKpiTone('kpi-ps5',good?'good':bad?'bad':'warn');
+  text('doctor-ps5',`${ps5.avg_ms} ms · ${ps5.loss_pct}%`);
+  text('doctor-ps5-detail',`${r.ps5Target||'PS5'} · P95 ${ps5.p95_ms}ms · 抖动 ${ps5.jitter_ms}ms`);
  }else{
+  setKpiTone('kpi-ps5','warn');overallOk=false;
   text('doctor-ps5','未测得');text('doctor-ps5-detail',r.ps5Target?`目标 ${r.ps5Target} 未响应`:'未配置 PS5 目标');
  }
  if(gw){
-  text('doctor-gw',`${gw.avg_ms} ms / ${gw.loss_pct}%`);
-  text('doctor-wifi-detail',wifi.connected?`${wifi.band||''} 信道 ${wifi.channel||'-'} (${wifi.width_mhz||'-'}MHz) · ${wifi.rssi_dbm??'-'} dBm · SNR ${wifi.snr_db??'-'} dB`:'有线或未检出 Wi-Fi');
+  const good=gw.loss_pct===0&&gw.p95_ms<20;
+  overallOk=overallOk&&good;
+  setKpiTone('kpi-gw',good?'good':'warn');
+  text('doctor-gw',`${gw.avg_ms} ms · ${gw.loss_pct}%`);
+  text('doctor-gw-detail',`P95 ${gw.p95_ms}ms · 最大 ${gw.max_ms}ms · 抖动 ${gw.jitter_ms}ms`);
  }
+ if(wifi.connected){
+  const good=wifi.band==='5GHz'&&(wifi.rssi_dbm??-99)>=-68;
+  setKpiTone('kpi-wifi',good?'good':'warn');
+  text('doctor-wifi',`${wifi.band||''} CH ${wifi.channel||'-'}`);
+  text('doctor-wifi-detail',`${wifi.width_mhz||'-'}MHz · ${wifi.rssi_dbm??'-'} dBm · SNR ${wifi.snr_db??'-'} dB`);
+ }else{
+  setKpiTone('kpi-wifi','good');text('doctor-wifi','有线 / 非 Wi-Fi');text('doctor-wifi-detail','未检测到无线网卡连接');
+ }
+ if(v6First){
+  const good=v6First.loss_pct===0&&v6First.avg_ms<40;
+  setKpiTone('kpi-v6',good?'good':'warn');
+  text('doctor-v6',`${v6First.avg_ms} ms · ${v6First.loss_pct}%`);
+  text('doctor-v6-detail',`阿里 DNSv6 · P95 ${v6First.p95_ms}ms`);
+ }else{
+  setKpiTone('kpi-v6','warn');text('doctor-v6','未测得');text('doctor-v6-detail','公网 IPv6 基准不可用');
+ }
+ badge.textContent=overallOk?'全链路健康':'发现波动';
+ badge.className='pill '+(overallOk?'good':'warn');
  const box=$('doctor-findings');box.replaceChildren();
  const findings=[...(r.local?.summary_findings||[])];
- if(r.ps5Diagnose?.fault_attribution?.location){findings.unshift(`【PS5 诊断】${r.ps5Diagnose.fault_attribution.location}：${r.ps5Diagnose.fault_attribution.explanation||''}`);}
- for(const item of findings){const p=document.createElement('p');p.className='event-line';p.textContent=item;box.append(p);}
+ if(r.ps5Diagnose?.fault_attribution?.location){findings.unshift(`[PS5] ${r.ps5Diagnose.fault_attribution.location}：${r.ps5Diagnose.fault_attribution.explanation||''}`);}
+ for(const item of findings){
+  const row=document.createElement('div');
+  const isWarn=item.includes('[警告]')||item.includes('抖动')||item.includes('丢包');
+  const isBad=item.includes('[严重]')||item.includes('失败');
+  row.className='finding-row '+(isBad?'bad':isWarn?'warn':'good');
+  const dot=document.createElement('span');dot.className='finding-dot';
+  const txt=document.createElement('span');txt.textContent=item.replace(/^\[(OK|警告|严重|PS5)\]\s*/,'');
+  row.append(dot,txt);box.append(row);
+ }
  text('doctor-state',`最近体检于 ${when(r.checkedAt,true)}`);
 }
 async function loadDoctorLatest(){
@@ -270,10 +335,12 @@ async function loadDoctorLatest(){
  try{const data=await api('/doctor/latest');if(auth)renderDoctor(data);}catch{}
 }
 $('doctor-run').onclick=async()=>{
- const btn=$('doctor-run');btn.disabled=true;text('doctor-badge','体检中…');text('doctor-state','正在并发探测家里 Wi-Fi、网关、公网 IPv6 与 PS5 内网延迟（约 10–15 秒）…');
+ const btn=$('doctor-run');btn.disabled=true;btn.classList.add('loading');btn.querySelector('.btn-label').textContent='体检探测中…';
+ const badge=$('doctor-badge');badge.textContent='体检中…';badge.className='pill warn';
+ text('doctor-state','正在并发探测家里 Wi-Fi、网关第一跳、公网 IPv6 与 PS5 内网延迟（约 10–15 秒）…');
  try{const data=await api('/doctor/check',{});renderDoctor(data);toast('串流网络体检完成');}
- catch(e){text('doctor-badge','体检失败');text('doctor-state',e.message);toast(e.message);}
- finally{btn.disabled=false;}
+ catch(e){badge.textContent='体检失败';badge.className='pill warn';text('doctor-state',e.message);toast(e.message);}
+ finally{btn.disabled=false;btn.classList.remove('loading');btn.querySelector('.btn-label').textContent='一键体检 Wi-Fi 与 PS5';}
 };
 $('account-form').onsubmit=async e=>{
  e.preventDefault();const btn=e.submitter;btn.disabled=true;accessNotice('account-error','');accessNotice('account-message','正在保存账号设置…');

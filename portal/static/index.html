@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#080b0c"><title>HULU PLAY · 私人游戏空间</title><link rel="icon" href="/assets/icon.svg"><link rel="stylesheet" href="/assets/app.css?v=20261207-web2"><script src="/assets/app.js?v=20261207-web2" defer></script></head>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#080b0c"><title>HULU PLAY · 私人游戏空间</title><link rel="icon" href="/assets/icon.svg"><link rel="stylesheet" href="/assets/app.css?v=20261207-ui3"><script src="/assets/app.js?v=20261207-ui3" defer></script></head>
 <body>
 <svg class="icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs><symbol id="i-arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M6 7h11v11"/></symbol><symbol id="i-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m3 10 9-7 9 7v10H3zM9 20v-7h6v7"/></symbol><symbol id="i-chart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10m8 10V4m8 16v-7"/></symbol><symbol id="i-network" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M2 8a16 16 0 0 1 20 0M5 12a11 11 0 0 1 14 0M8 16a6 6 0 0 1 8 0"/><circle cx="12" cy="20" r="1"/></symbol><symbol id="i-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h8m5 0h3M4 17h3m5 0h8"/><circle cx="14" cy="7" r="3"/><circle cx="9" cy="17" r="3"/></symbol><symbol id="i-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="3"/><path d="M15 8V4H4v11h4"/></symbol><symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol><symbol id="i-data" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M7 4v16m-4-4 4 4 4-4M17 20V4m-4 4 4-4 4 4"/></symbol><symbol id="i-exit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M10 4H4v16h6m-1-8h12m-4-4 4 4-4 4"/></symbol><symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 4v3"/></symbol><symbol id="i-spark" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 2.5 7.5L22 12l-7.5 2.5L12 22l-2.5-7.5L2 12l7.5-2.5z"/></symbol><symbol id="i-game" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 7h12c3 0 5 12 2 13-2 1-5-4-6-4h-4c-1 0-4 5-6 4C1 19 3 7 6 7Z"/><path d="M7 10v5m-2.5-2.5h5m6-1h.01m2 2h.01"/></symbol><symbol id="i-eye" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></symbol><symbol id="i-eye-off" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="m3 3 18 18M9.5 5.3A11 11 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.5 4.5M6 6.5A19 19 0 0 0 2 12s3.5 7 10 7c1.6 0 3-.4 4.2-1M10 10a3 3 0 0 0 4 4"/></symbol></defs></svg>
 <div class="ambient" aria-hidden="true"></div>
@@ -43,12 +43,25 @@
   </section>
   <section id="network" class="page" hidden>
    <div class="page-title"><div><p class="eyebrow">KNOW YOUR CONNECTION</p><h1>每一帧，尽在掌握<span class="title-dot">。</span></h1></div></div>
+   <article class="card doctor-card span-full">
+    <div class="doctor-head">
+     <div><p class="eyebrow">IPV6 STREAM DOCTOR · ONE-CLICK DIAGNOSTICS</p><h2>串流网络体检</h2><p class="muted">由家中 Mac 实时并发探测本机 Wi-Fi、路由器第一跳、公网 IPv6 出口基准与 PS5 内网稳定性。</p></div>
+     <div class="doctor-head-actions"><span id="doctor-badge" class="pill">待体检</span><button id="doctor-run" class="primary doctor-btn" type="button"><span class="btn-spinner" aria-hidden="true"></span><span class="btn-label">一键体检 Wi-Fi 与 PS5</span></button></div>
+    </div>
+    <div class="doctor-kpi-grid">
+     <div class="kpi-tile" id="kpi-ps5"><span class="kpi-label">PS5 内网延迟 / 丢包</span><strong id="doctor-ps5" class="kpi-value">—</strong><small id="doctor-ps5-detail">点击右上角开始体检</small></div>
+     <div class="kpi-tile" id="kpi-gw"><span class="kpi-label">Mac → 网关第一跳</span><strong id="doctor-gw" class="kpi-value">—</strong><small id="doctor-gw-detail">等待采样</small></div>
+     <div class="kpi-tile" id="kpi-wifi"><span class="kpi-label">Mac 无线信号与信道</span><strong id="doctor-wifi" class="kpi-value">—</strong><small id="doctor-wifi-detail">等待采样</small></div>
+     <div class="kpi-tile" id="kpi-v6"><span class="kpi-label">电信公网 IPv6 基准</span><strong id="doctor-v6" class="kpi-value">—</strong><small id="doctor-v6-detail">等待采样</small></div>
+    </div>
+    <div id="doctor-findings" class="doctor-findings"></div>
+    <p id="doctor-state" class="fine">单次体检约需 10–15 秒，不影响当前串流与转发。</p>
+   </article>
    <article class="card"><div class="section-heading tight"><h2>当前串流流量</h2><span class="pill" id="traffic-live">采样中</span></div><div class="metric-grid flat"><div><span class="metric-label">Mac 发往远端</span><strong class="metric" id="live-sent">—</strong></div><div><span class="metric-label">远端发回 Mac</span><strong class="metric" id="live-received">—</strong></div></div><p class="fine">这是当前使用量，不是网速上限；约每 10 秒采样。</p></article>
    <article class="card"><div class="section-heading tight"><h2>家中宽带</h2><span class="tag">Mac 端</span></div><div class="metric-grid flat"><div><span class="metric-label">上传</span><strong id="home-up" class="metric">—</strong></div><div><span class="metric-label">下载</span><strong id="home-down" class="metric">—</strong></div></div><p id="home-speed-note" class="muted">尚无测速记录</p><button id="home-test" class="secondary">空闲时重新测速</button><p id="home-speed-state" class="fine">正在连接时不会启动测速。</p></article>
    <article class="card"><div class="section-heading tight"><h2>这台设备的互联网</h2><span class="tag">直连 Cloudflare</span></div><p class="muted">由当前浏览器直接连接 Cloudflare 测速，不经过网页隧道。短时单连接采样，可能低于宽带上限，也不代表游戏直连速度。</p><div class="metric-grid flat"><div><span class="metric-label">下载</span><strong id="internet-down" class="metric">—</strong></div><div><span class="metric-label">上传</span><strong id="internet-up" class="metric">—</strong></div></div><p id="internet-latency" class="muted">响应时间 —</p><button id="internet-test" class="primary">测试此设备的互联网</button><button id="cancel-internet-test" class="secondary" hidden>取消测速</button><p id="internet-test-state" class="fine">一次约 12 MB；点击后向 Cloudflare 发送测速请求。</p></article>
    <article class="card"><div class="section-heading tight"><h2>这台设备的网页线路</h2><span class="tag">iPhone / iPad</span></div><p class="muted">测量此浏览器到家中网页的下载、上传和响应时间。使用内网穿透时，结果包含隧道限制，不代表游戏直连或手机宽带上限。</p><div class="metric-grid flat"><div><span class="metric-label">下载</span><strong id="client-down" class="metric">—</strong></div><div><span class="metric-label">上传</span><strong id="client-up" class="metric">—</strong></div></div><p id="client-latency" class="muted">响应时间 —</p><button id="client-test" class="primary">测试此设备的网页线路</button><button id="cancel-test" class="secondary" hidden>取消测速</button><p id="client-test-state" class="fine">一次约 12 MB，请在游戏空闲时测试。</p></article>
-   <article class="card doctor-card"><div class="section-heading tight"><div><p class="eyebrow">IPV6 STREAM DOCTOR</p><h2>串流网络体检</h2></div><span id="doctor-badge" class="tag">待体检</span></div><p class="muted">由家中 Mac 实时并发探测本机 Wi-Fi、路由器网关、公网 IPv6 基准及 PS5 内网延迟与丢包，快速定位串流卡顿源。</p><div class="metric-grid flat"><div><span class="metric-label">PS5 内网延迟 / 丢包</span><strong id="doctor-ps5" class="metric">—</strong><small id="doctor-ps5-detail">等待体检</small></div><div><span class="metric-label">Mac 无线 / 网关第一跳</span><strong id="doctor-gw" class="metric">—</strong><small id="doctor-wifi-detail">等待体检</small></div></div><div id="doctor-findings" class="doctor-findings"></div><button id="doctor-run" class="primary" type="button">一键体检 Wi-Fi 与 PS5 内网</button><p id="doctor-state" class="fine">单次体检约需 10–15 秒，不影响当前转发。</p></article>
-   <article class="card events-card"><div class="section-heading tight"><div><p class="eyebrow">RELAY EVENTS</p><h2>最近转发事件</h2></div><button id="events-refresh" class="text-button" type="button">刷新日志</button></div><div id="relay-events" class="event-list"><p class="muted">正在读取…</p></div><p class="fine">展示最近 60 条 IPv6 转发、拒绝与服务重载记录。</p></article>
+   <article class="card events-card span-full"><div class="section-heading tight"><div><p class="eyebrow">RELAY EVENTS</p><h2>最近转发事件</h2></div><div class="events-tools"><span id="events-count" class="tag">—</span><button id="events-refresh" class="text-button" type="button">刷新日志</button></div></div><div id="relay-events" class="event-list"><p class="muted">正在读取…</p></div><p class="fine">展示最近 60 条 IPv6 转发、拒绝与服务重载记录；日志已自动启用上限瘦身保护。</p></article>
    <p class="scope-note">两端测速节点和路径可能不同，结果不能直接当作游戏链路速度。网页无法读取 Console Remote 的 RTT、帧率或实际配置。</p>
   </section>
   <section id="settings" class="page" hidden>
@@ -76,15 +89,19 @@
     <p id="console-message" class="console-message" role="status" aria-live="polite" hidden></p>
    </article>
    <article id="access-card" class="card access-card">
-    <div class="section-heading tight"><div><p class="eyebrow">IPV6 ACCESS CONTROL</p><h2>公网 IPv6 访问权限</h2></div><span id="access-mode-badge" class="tag">读取中</span></div>
-    <p id="access-mode-desc" class="muted">控制允许哪些外部公网 IPv6 访问家中 PS5 转发端口。</p>
-    <div class="access-actions"><button id="access-toggle-mode" class="secondary console-compact" type="button" disabled>切换访问模式</button><button id="access-refresh" class="text-button" type="button">刷新列表</button></div>
+    <div class="section-heading tight"><div><p class="eyebrow">IPV6 ACCESS CONTROL</p><h2>公网 IPv6 访问权限</h2></div><span id="access-mode-badge" class="pill">读取中</span></div>
+    <div class="mode-switch" role="group" aria-label="公网访问模式">
+     <button id="access-mode-open" type="button" class="mode-option"><strong>开放模式</strong><small>允许所有公网 IPv6 连入</small></button>
+     <button id="access-mode-restricted" type="button" class="mode-option"><strong>白名单模式</strong><small>仅登记的 IPv6 可连入</small></button>
+    </div>
+    <p id="access-mode-desc" class="fine">正在读取当前转发访问策略…</p>
     <div class="console-divider"></div>
-    <div class="section-heading tight"><h2>白名单设备</h2><span id="access-count" class="muted">—</span></div>
+    <div class="section-heading tight"><div><h2>白名单设备</h2><span id="access-count" class="fine">—</span></div><button id="access-refresh" class="text-button" type="button">刷新列表</button></div>
     <div id="access-devices" class="console-devices"></div>
     <form id="access-add-form" class="access-form">
-     <div class="metric-grid"><label>设备备注<input id="access-name" maxlength="64" placeholder="例如：朋友的 iPad" required></label><label>公网 IPv6 地址<input id="access-ip" autocomplete="off" spellcheck="false" placeholder="例如：240e:..." required></label></div>
-     <button class="secondary" type="submit">添加到白名单</button>
+     <p class="eyebrow">ADD ALLOWLIST DEVICE</p>
+     <div class="access-add-grid"><label>设备备注<input id="access-name" maxlength="64" placeholder="例如：朋友的 iPad" required></label><label>公网 IPv6 地址<input id="access-ip" autocomplete="off" spellcheck="false" placeholder="例如：240e:..." required></label></div>
+     <button class="secondary access-submit" type="submit">+ 添加到白名单</button>
     </form>
     <p id="access-error" class="error" role="alert" hidden></p>
     <p id="access-message" class="console-message" role="status" aria-live="polite" hidden></p>
@@ -92,12 +109,18 @@
    <article class="card recommendation"><span class="tag">SYSTEM RECOMMENDATION</span><p class="recommend-title">系统建议 · 实时同步</p><h2><span id="recommended-kbps">—</span> <small>kbps</small></h2><div class="profile-specs"><span id="recommended-resolution">—</span><i></i><span><span id="recommended-fps">—</span><span>FPS</span></span></div><p id="recommendation-meta">正在读取本地建议…</p><p id="recommendation-reason"></p><p class="reference-note">下方保存的是朋友自己填写的配置，可能与建议不同；两者都需手动应用到串流软件。</p><button id="copy-recommendation" class="secondary" type="button" disabled>复制建议码率</button></article>
    <form id="bitrate-form" class="card"><h2>保存我的串流配置</h2><p class="muted">把这次使用的画质参数和体验一起记下来，方便对比哪组更流畅。保存后显示在下方历史记录中；不会自动调参或诊断，需在 Console Remote 中手动应用。</p><label>码率 · kbps<input id="bitrate" type="number" min="500" max="100000" step="500" value="15000" inputmode="numeric" required></label><div class="metric-grid"><label>分辨率<select id="resolution"><option>1080p</option><option>720p</option></select></label><label>帧率<select id="fps"><option value="60">60 FPS</option><option value="30">30 FPS</option></select></label></div><label>体验备注 · 可选<textarea id="bitrate-note" maxlength="300" rows="3" placeholder="例如：这次用 15,000 很流畅；上次 20,000 快速转镜头时卡顿"></textarea></label><button class="primary" type="submit">保存配置记录</button><p id="bitrate-saved" class="fine">尚未提交配置</p></form>
    <div class="section-heading"><h2>最近的配置记录</h2></div><div id="bitrate-history"></div>
-   <form id="account-form" class="card account-card">
-    <div class="section-heading tight"><div><p class="eyebrow">PORTAL ACCOUNT</p><h2>网页登录账号与密码</h2></div><span class="tag">安全设置</span></div>
+   <form id="account-form" class="card account-card span-full">
+    <div class="section-heading tight"><div><p class="eyebrow">PORTAL ACCOUNT &amp; SECURITY</p><h2>网页登录账号与密码</h2></div><span class="tag"><svg class="icon" aria-hidden="true"><use href="#i-lock"/></svg> 安全设置</span></div>
     <p class="muted">修改本网页的登录账号或密码。保存后其他设备的登录状态会自动失效，当前设备保持登录。</p>
-    <label>登录账号<input id="account-username" maxlength="32" autocomplete="username" required></label>
-    <div class="metric-grid"><label>当前密码（必填）<input id="account-current-pw" type="password" autocomplete="current-password" placeholder="输入当前密码验证" required></label><label>新密码（留空不修改）<input id="account-new-pw" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="8–128 位新密码"></label></div>
-    <button class="secondary" type="submit">更新账号设置</button>
+    <div class="account-grid">
+     <label>登录账号<input id="account-username" maxlength="32" autocomplete="username" required></label>
+     <label>当前密码（必填验证）<input id="account-current-pw" type="password" autocomplete="current-password" placeholder="输入当前密码" required></label>
+     <label>新密码（留空不改）<input id="account-new-pw" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="8–128 位新密码"></label>
+    </div>
+    <div class="account-footer">
+     <p class="fine">账号支持 3–32 位中英文、数字或下划线；密码使用 scrypt 加盐哈希本地存储。</p>
+     <button class="secondary account-submit" type="submit">保存账号设置</button>
+    </div>
     <p id="account-error" class="error" role="alert" hidden></p>
     <p id="account-message" class="console-message" role="status" aria-live="polite" hidden></p>
    </form>
