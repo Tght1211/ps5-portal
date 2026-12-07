@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>PS5 Portal</title>
 <link rel="icon" href="/assets/icon.svg">
-<link rel="stylesheet" href="/assets/app.css?v=20261208-apple14">
-<script src="/assets/app.js?v=20261208-apple14" defer></script>
+<link rel="stylesheet" href="/assets/app.css?v=20261208-apple15">
+<script src="/assets/app.js?v=20261208-apple15" defer></script>
 </head>
 <body>
 <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -371,13 +371,114 @@
    </section>
   </section>
 
-  <!-- 4. SETTINGS (Apple Control Center 2-Column Bento Grid) -->
+  <!-- 4. SETTINGS (Full-Width IPv6 Cards + Balanced 2-Column Bento Pairs) -->
   <section id="settings" class="page" hidden>
    <div class="page-head">
     <h1>设置</h1>
    </div>
 
-   <!-- Bento Row 1: PS5 Target + IPv6 Access Control -->
+   <!-- Full-Width Row 1: IPv6 Access Control (Long IPv6 Addresses Need Full Width) -->
+   <section id="access-card" class="panel bento-card bento-wide">
+    <div class="bento-head">
+     <div class="g-lead">
+      <span class="sq sq-amber"><svg class="icon sm"><use href="#i-shield"/></svg></span>
+      <div class="g-main"><strong>公网 IPv6 访问权限</strong><small id="access-mode-desc">读取中…</small></div>
+     </div>
+     <div class="row-actions">
+      <div class="seg sm" role="group" aria-label="访问模式">
+       <button id="access-mode-open" type="button">开放模式</button>
+       <button id="access-mode-restricted" type="button">白名单</button>
+      </div>
+      <button id="access-refresh" class="ghost-icon" type="button" aria-label="刷新白名单"><svg class="icon sm"><use href="#i-refresh"/></svg></button>
+     </div>
+    </div>
+    <div class="bento-body">
+     <div class="wide-sub-head"><span class="t3">已登记白名单</span><span id="access-count" class="badge-soft">—</span></div>
+     <div id="access-devices" class="bento-sublist wide-list"></div>
+     <form id="access-add-form" class="wide-add-form">
+      <input id="access-name" class="clean-input" maxlength="64" placeholder="设备备注（如：朋友的 iPad）" required>
+      <input id="access-ip" class="clean-input mono" autocomplete="off" spellcheck="false" placeholder="公网 IPv6（如：2001:db8:...）" required>
+      <button class="btn-primary sm" type="submit">添加设备</button>
+     </form>
+    </div>
+    <p id="access-error" class="feedback error" role="alert" hidden></p>
+    <p id="access-message" class="feedback ok" role="status" aria-live="polite" hidden></p>
+   </section>
+
+   <!-- Full-Width Row 2: Dynamic DNS (ddns-go) -->
+   <section id="ddns-card" class="panel bento-card bento-wide">
+    <div class="bento-head">
+     <div class="g-lead">
+      <span class="sq sq-teal"><svg class="icon sm"><use href="#i-globe"/></svg></span>
+      <div class="g-main"><div class="ddns-title-line"><strong>动态域名（DDNS）</strong><span id="ddns-version" class="badge-soft" hidden></span></div><small id="ddns-summary">读取中…</small></div>
+     </div>
+     <div class="row-actions">
+      <button id="ddns-refresh" class="ghost-icon" type="button" aria-label="刷新动态域名状态"><svg class="icon sm"><use href="#i-refresh"/></svg></button>
+      <input id="ddns-enabled" class="ios-switch" type="checkbox" aria-label="开启 ddns-go 自动同步">
+     </div>
+    </div>
+    <div class="bento-body">
+     <div id="ddns-status-row" class="ddns-wide-status" hidden>
+      <div class="ddns-status-info">
+       <div class="ddns-status-title"><span id="ddns-dot" class="dot"></span><strong id="ddns-sync-msg">—</strong></div>
+       <small id="ddns-dns-detail" class="mono-sm">—</small>
+      </div>
+      <div class="ddns-status-actions">
+       <button id="ddns-copy-domain" class="btn-subtle sm" type="button" hidden>复制域名</button>
+       <button id="ddns-sync-btn" class="btn-subtle sm" type="button">立即同步</button>
+      </div>
+     </div>
+     <details id="ddns-details" class="bento-details">
+      <summary id="ddns-details-summary">配置 DNS 服务商、子域名与同步日志</summary>
+      <form id="ddns-form" class="bento-ddns-form wide-ddns-form">
+       <div class="ddns-grid">
+        <label class="mini-field">
+         <span>DNS 服务商</span>
+         <select id="ddns-provider" class="clean-input"></select>
+        </label>
+        <label class="mini-field">
+         <span>绑定子域名（AAAA）</span>
+         <input id="ddns-domain" class="clean-input mono" autocomplete="off" spellcheck="false" maxlength="253" placeholder="例如 ps5.example.com">
+        </label>
+        <label id="ddns-id-wrap" class="mini-field">
+         <span id="ddns-id-label">AccessKey ID</span>
+         <input id="ddns-id" class="clean-input mono" autocomplete="off" spellcheck="false" maxlength="256" placeholder="输入服务商 AccessKey ID">
+        </label>
+        <label class="mini-field">
+         <span id="ddns-secret-label">Secret Access Key</span>
+         <div class="pw-wrap clean-pw">
+          <input id="ddns-secret" class="clean-input mono" type="password" autocomplete="new-password" spellcheck="false" maxlength="512" placeholder="输入密钥或 API Token">
+          <button id="toggle-ddns-secret" class="ghost-icon" type="button" aria-label="显示密钥" aria-pressed="false"><svg class="icon sm"><use href="#i-eye"/></svg></button>
+         </div>
+        </label>
+        <label id="ddns-ext-wrap" class="mini-field" hidden>
+         <span id="ddns-ext-label">扩展参数</span>
+         <input id="ddns-ext" class="clean-input mono" autocomplete="off" spellcheck="false" maxlength="256" placeholder="可选">
+        </label>
+        <label class="mini-field">
+         <span>TTL（秒）</span>
+         <input id="ddns-ttl" class="clean-input" type="number" min="60" max="86400" value="600" inputmode="numeric">
+        </label>
+        <label class="mini-field">
+         <span>自动检查周期（秒）</span>
+         <input id="ddns-interval" class="clean-input" type="number" min="60" max="3600" value="120" inputmode="numeric">
+        </label>
+       </div>
+       <div class="ddns-form-foot">
+        <small class="t3">IPv6 自动读取 sing-box 实际监听地址（免疫代理干扰）· 密钥仅存于本机 0600 配置</small>
+        <button id="ddns-save-btn" class="btn-primary sm" type="submit">保存并应用</button>
+       </div>
+      </form>
+      <div id="ddns-logs-wrap" class="bento-logs-wrap" hidden>
+       <pre id="ddns-logs" class="ddns-logs"></pre>
+      </div>
+     </details>
+    </div>
+    <p id="ddns-error" class="feedback error" role="alert" hidden></p>
+    <p id="ddns-message" class="feedback ok" role="status" aria-live="polite" hidden></p>
+   </section>
+
+   <!-- Bento Row 3: PS5 Target + Account Security (Compact Pair) -->
    <div class="two-col bento-row">
     <section id="console-card" class="panel bento-card">
      <div class="bento-head">
@@ -407,107 +508,6 @@
      </fieldset>
      <p id="console-error" class="feedback error" role="alert" hidden></p>
      <p id="console-message" class="feedback ok" role="status" aria-live="polite" hidden></p>
-    </section>
-
-    <section id="access-card" class="panel bento-card">
-     <div class="bento-head">
-      <div class="g-lead">
-       <span class="sq sq-amber"><svg class="icon sm"><use href="#i-shield"/></svg></span>
-       <div class="g-main"><strong>公网 IPv6 访问权限</strong><small id="access-mode-desc">读取中…</small></div>
-      </div>
-      <div class="seg sm" role="group" aria-label="访问模式">
-       <button id="access-mode-open" type="button">开放</button>
-       <button id="access-mode-restricted" type="button">白名单</button>
-      </div>
-     </div>
-     <div class="bento-body">
-      <div class="bento-row-item compact">
-       <div class="g-main"><strong>已登记白名单</strong><small id="access-count">—</small></div>
-       <button id="access-refresh" class="ghost-icon" type="button" aria-label="刷新白名单"><svg class="icon sm"><use href="#i-refresh"/></svg></button>
-      </div>
-      <div id="access-devices" class="bento-sublist"></div>
-      <form id="access-add-form" class="bento-add-stack">
-       <input id="access-ip" class="clean-input mono" autocomplete="off" spellcheck="false" placeholder="公网 IPv6（如 2001:db8:...）" required>
-       <div class="bento-foot-form">
-        <input id="access-name" class="clean-input" maxlength="64" placeholder="设备备注（如：朋友的 iPad）" required>
-        <button class="btn-subtle sm" type="submit">添加</button>
-       </div>
-      </form>
-     </div>
-     <p id="access-error" class="feedback error" role="alert" hidden></p>
-     <p id="access-message" class="feedback ok" role="status" aria-live="polite" hidden></p>
-    </section>
-   </div>
-
-   <!-- Bento Row 2: Dynamic DNS (ddns-go) + Account Security -->
-   <div class="two-col bento-row">
-    <section id="ddns-card" class="panel bento-card">
-     <div class="bento-head">
-      <div class="g-lead">
-       <span class="sq sq-teal"><svg class="icon sm"><use href="#i-globe"/></svg></span>
-       <div class="g-main"><div class="ddns-title-line"><strong>动态域名（DDNS）</strong><span id="ddns-version" class="badge-soft" hidden></span></div><small id="ddns-summary">读取中…</small></div>
-      </div>
-      <div class="row-actions">
-       <button id="ddns-refresh" class="ghost-icon" type="button" aria-label="刷新动态域名状态"><svg class="icon sm"><use href="#i-refresh"/></svg></button>
-       <input id="ddns-enabled" class="ios-switch" type="checkbox" aria-label="开启 ddns-go 自动同步">
-      </div>
-     </div>
-     <div class="bento-body">
-      <div id="ddns-status-row" class="ddns-bento-status" hidden>
-       <div class="ddns-status-info">
-        <div class="ddns-status-title"><span id="ddns-dot" class="dot"></span><strong id="ddns-sync-msg">—</strong></div>
-        <small id="ddns-dns-detail" class="mono-sm">—</small>
-       </div>
-       <div class="ddns-status-actions">
-        <button id="ddns-copy-domain" class="btn-subtle sm" type="button" hidden>复制域名</button>
-        <button id="ddns-sync-btn" class="btn-subtle sm" type="button">立即同步</button>
-       </div>
-      </div>
-      <details id="ddns-details" class="bento-details">
-       <summary id="ddns-details-summary">配置服务商、子域名与同步日志</summary>
-       <form id="ddns-form" class="bento-ddns-form">
-        <div class="ddns-grid">
-         <label class="mini-field">
-          <span>DNS 服务商</span>
-          <select id="ddns-provider" class="clean-input"></select>
-         </label>
-         <label class="mini-field">
-          <span>绑定子域名（AAAA）</span>
-          <input id="ddns-domain" class="clean-input mono" autocomplete="off" spellcheck="false" maxlength="253" placeholder="例如 ps5.example.com">
-         </label>
-         <label id="ddns-id-wrap" class="mini-field">
-          <span id="ddns-id-label">AccessKey ID</span>
-          <input id="ddns-id" class="clean-input mono" autocomplete="off" spellcheck="false" maxlength="256" placeholder="输入服务商 AccessKey ID">
-         </label>
-         <label class="mini-field">
-          <span id="ddns-secret-label">Secret Access Key</span>
-          <div class="pw-wrap clean-pw">
-           <input id="ddns-secret" class="clean-input mono" type="password" autocomplete="new-password" spellcheck="false" maxlength="512" placeholder="输入密钥或 API Token">
-           <button id="toggle-ddns-secret" class="ghost-icon" type="button" aria-label="显示密钥" aria-pressed="false"><svg class="icon sm"><use href="#i-eye"/></svg></button>
-          </div>
-         </label>
-         <label id="ddns-ext-wrap" class="mini-field" hidden>
-          <span id="ddns-ext-label">扩展参数</span>
-          <input id="ddns-ext" class="clean-input mono" autocomplete="off" spellcheck="false" maxlength="256" placeholder="可选">
-         </label>
-         <label class="mini-field">
-          <span>TTL（秒）</span>
-          <input id="ddns-ttl" class="clean-input" type="number" min="60" max="86400" value="600" inputmode="numeric">
-         </label>
-         <label class="mini-field">
-          <span>检查周期（秒）</span>
-          <input id="ddns-interval" class="clean-input" type="number" min="60" max="3600" value="120" inputmode="numeric">
-         </label>
-        </div>
-        <button id="ddns-save-btn" class="btn-primary sm full" type="submit">保存并应用</button>
-       </form>
-       <div id="ddns-logs-wrap" class="bento-logs-wrap" hidden>
-        <pre id="ddns-logs" class="ddns-logs"></pre>
-       </div>
-      </details>
-     </div>
-     <p id="ddns-error" class="feedback error" role="alert" hidden></p>
-     <p id="ddns-message" class="feedback ok" role="status" aria-live="polite" hidden></p>
     </section>
 
     <form id="account-form" class="panel bento-card">
@@ -541,7 +541,7 @@
     </form>
    </div>
 
-   <!-- Bento Row 3: Bitrate Advisor + Personal Profile & History -->
+   <!-- Bento Row 4: Bitrate Advisor + Personal Profile & History -->
    <div class="two-col bento-row">
     <section class="panel bento-card">
      <div class="bento-head">

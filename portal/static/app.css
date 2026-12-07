@@ -1636,7 +1636,29 @@ textarea.clean-input { min-height: 68px; resize: vertical; line-height: 1.5; }
   display: grid;
   gap: 10px;
 }
-.bento-ddns-form .ddns-grid { grid-template-columns: 1fr; gap: 10px; }
+.bento-wide { padding: 22px 24px; }
+.bento-wide .bento-head .g-main small { white-space: normal; overflow: visible; text-overflow: clip; }
+.wide-sub-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.wide-list .list-row small { font-size: 12px; white-space: normal; overflow-wrap: anywhere; }
+.wide-add-form {
+  display: grid;
+  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.48fr) auto;
+  gap: 10px;
+  align-items: center;
+}
+.ddns-wide-status {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 13px 16px;
+  border-radius: 13px;
+  background: var(--surface-sub);
+  border: 1px solid var(--line);
+}
+.ddns-wide-status .ddns-status-info .mono-sm { padding-left: 16px; font-size: 12px; white-space: normal; overflow-wrap: anywhere; }
+.ddns-wide-status .ddns-status-actions { flex: none; display: inline-flex; align-items: center; gap: 8px; flex-wrap: nowrap; }
+.wide-ddns-form .ddns-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .bento-logs-wrap { padding: 0 14px 14px; }
 .bento-history { padding: 0 14px 10px; border-top: 1px solid var(--line); max-height: 170px; overflow-y: auto; }
 
@@ -1711,7 +1733,11 @@ textarea.clean-input { min-height: 68px; resize: vertical; line-height: 1.5; }
   .g-sublist { padding: 0 18px; }
   .form-grid { grid-template-columns: 1fr; }
   .bento-card { padding: 18px; }
-  .bento-two-fields { grid-template-columns: 1fr; }
+  .bento-wide { padding: 18px; }
+  .wide-add-form, .bento-two-fields, .wide-ddns-form .ddns-grid { grid-template-columns: 1fr; }
+  .ddns-wide-status { flex-direction: column; align-items: stretch; gap: 10px; }
+  .ddns-wide-status .ddns-status-info .mono-sm { padding-left: 0; }
+  .ddns-wide-status .ddns-status-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; }
   .preset-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .event-row { grid-template-columns: 1fr; gap: 2px; }
   .date-strip { width: 100%; }
