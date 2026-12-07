@@ -1479,6 +1479,79 @@ textarea.clean-input { min-height: 68px; resize: vertical; line-height: 1.5; }
   }
 }
 
+/* macOS Sequoia Split-View Settings Layout */
+.settings-layout {
+  display: grid;
+  grid-template-columns: 224px minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+.settings-nav {
+  position: sticky;
+  top: 76px;
+  padding: 8px;
+  border-radius: 18px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: var(--shadow);
+  display: grid;
+  gap: 3px;
+}
+.snav-item {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  width: 100%;
+  padding: 10px 11px;
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  text-align: left;
+  transition: background 0.16s var(--ease), transform 0.16s var(--spring);
+}
+.snav-item:hover { background: var(--surface-hover); }
+.snav-item.active {
+  background: var(--accent-soft);
+}
+.snav-item.active .snav-text strong { color: var(--accent); }
+.sq-nav { width: 28px; height: 28px; border-radius: 8px; }
+.snav-text { min-width: 0; flex: 1; }
+.snav-text strong { display: block; font-size: 13.5px; font-weight: 600; color: var(--t1); line-height: 1.25; }
+.snav-text small { display: block; font-size: 11.5px; color: var(--t3); line-height: 1.3; margin-top: 2px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.settings-stage { min-width: 0; }
+.settings-pane { display: grid; gap: 16px; animation: cardReveal 0.32s var(--spring) both; }
+.spane-head { padding: 2px 2px 0; }
+.spane-head h2 { font-size: 19px; font-weight: 650; letter-spacing: -0.02em; color: var(--t1); }
+.spane-head p { margin-top: 3px; line-height: 1.5; }
+.settings-pane .form-grid { gap: 8px; }
+.settings-pane .clean-input.fixed { width: 240px; }
+
+/* Quick Bitrate Preset Chips */
+.preset-chips {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+}
+.preset-chip {
+  border: 1px solid var(--line-strong);
+  background: var(--surface-sub);
+  color: var(--t2);
+  font-size: 11.5px;
+  font-weight: 550;
+  padding: 6px 4px;
+  border-radius: 9px;
+  text-align: center;
+  white-space: nowrap;
+  transition: background 0.16s, border-color 0.16s, color 0.16s, transform 0.15s var(--spring);
+}
+.preset-chip:hover { border-color: var(--accent); color: var(--accent); transform: translateY(-1px); }
+.preset-chip.active { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); font-weight: 650; }
+
+/* Password Strength Bar */
+.pw-strength-col { display: grid; gap: 6px; width: 240px; max-width: 100%; }
+.pw-gauge { height: 4px; margin-top: 0; }
+
 /* Mobile Floating Glass Dock */
 .mobile-dock { display: none; }
 
@@ -1525,6 +1598,21 @@ textarea.clean-input { min-height: 68px; resize: vertical; line-height: 1.5; }
   .g-form { grid-template-columns: 1fr; padding: 14px 18px; }
   .g-sublist { padding: 0 18px; }
   .form-grid { grid-template-columns: 1fr; }
+  .settings-layout { grid-template-columns: 1fr; gap: 16px; }
+  .settings-nav {
+    position: static;
+    display: flex;
+    overflow-x: auto;
+    gap: 6px;
+    padding: 6px;
+    border-radius: 15px;
+    scrollbar-width: none;
+  }
+  .settings-nav::-webkit-scrollbar { display: none; }
+  .snav-item { flex: none; width: auto; padding: 7px 12px; gap: 8px; }
+  .snav-text small { display: none; }
+  .settings-pane .clean-input.fixed, .pw-strength-col { width: 100%; }
+  .preset-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .event-row { grid-template-columns: 1fr; gap: 2px; }
   .date-strip { width: 100%; }
   .date-input { flex: 1; }
