@@ -147,17 +147,37 @@ async function signIn() {
   $('login').hidden = true;
   $('shell').hidden = false;
   $('record-date').value = anchor;
+  requestAnimationFrame(moveNavSlider);
   await refresh();
 }
 
+function moveNavSlider() {
+  const slider = $('nav-slider');
+  const active = document.querySelector('#top-tabs .top-tab.active');
+  if (!slider || !active || !active.offsetWidth) return;
+  slider.style.width = `${active.offsetWidth}px`;
+  slider.style.transform = `translateX(${active.offsetLeft - 3}px)`;
+  slider.classList.add('ready');
+}
+window.addEventListener('resize', () => { if (auth) moveNavSlider(); });
+
 function switchTab(next) {
   tab = next;
-  document.querySelectorAll('.page').forEach(x => { x.hidden = x.id !== next; });
+  document.querySelectorAll('.page').forEach(x => {
+    const show = x.id === next;
+    x.hidden = !show;
+    x.classList.remove('entering');
+    if (show) {
+      void x.offsetWidth;
+      x.classList.add('entering');
+    }
+  });
   document.querySelectorAll('.top-tab, .dock-btn').forEach(x => {
     const active = x.dataset.tab === next;
     x.classList.toggle('active', active);
     x.setAttribute('aria-current', active ? 'page' : 'false');
   });
+  requestAnimationFrame(moveNavSlider);
   window.scrollTo({ top: 0, behavior: 'instant' });
   if (next === 'records') loadRecords().catch(e => toast(e.message));
   if (next === 'network') { loadEvents(); loadDoctorLatest(); }
@@ -270,9 +290,17 @@ function renderDashboard(d) {
   if (r.host) localStorage.setItem('ps5.lastSeenHost', r.host);
 
   const sessions = r.sessions || [];
-  setDot('conn-dot', sessions.length ? 'good' : '');
-  text('connection-title', sessions.length ? `${sessions.length} 个远程连接进行中` : '当前空闲');
-  text('connection-detail', sessions.length ? '· 正在记录时长与流量' : '· 随时可连入');
+  const liveNow = sessions.length > 0;
+  $('hero-card').classList.toggle('live', liveNow);
+  setDot('conn-dot', liveNow ? 'good' : '');
+  text('connection-title', liveNow ? `${sessions.length} 个远程连接进行中` : '当前空闲');
+  text('connection-detail', liveNow ? '· 正在记录时长与流量' : '· 随时可连入');
+
+  text('topo-remote-sub', liveNow ? `${sessions.length} 路串流中` : '随时可连');
+  text('topo-v6-title', useDdns ? 'DDNS 域名' : '公网 IPv6');
+  text('topo-v6-sub', useDdns ? ddns.domain : (r.host ? '直连入口' : '待获取'));
+  text('topo-mac-sub', r.running ? 'sing-box 运行中' : '转发未运行');
+  text('topo-ps5-sub', r.ps5 ? (r.ps5Valid ? r.ps5 : `${r.ps5} 待响应`) : '未绑定');
 
   const t = d.traffic || {};
   const available = t.available && !d.stale;
@@ -294,6 +322,11 @@ function renderDashboard(d) {
 
   const advice = d.recommendation || {};
   text('recommended-kbps', advice.bitrateKbps ? advice.bitrateKbps.toLocaleString() : '—');
+  const arc = $('bitrate-arc');
+  if (arc) {
+    const ratio = advice.bitrateKbps ? Math.max(0.08, Math.min(1, advice.bitrateKbps / 30000)) : 0;
+    arc.style.strokeDashoffset = String(Math.round(245 * (1 - ratio)));
+  }
   text('recommended-specs', advice.resolution && advice.fps ? `${advice.resolution} · ${advice.fps} FPS` : '—');
   text('recommendation-meta', advice.bitrateKbps ? (advice.provisional ? '参考起点' : `基于家中实测上行 · 置信度${advice.confidence === 'medium' ? '中' : '低'}`) : '等待测速');
   text('recommendation-reason', advice.reason || '');
@@ -354,6 +387,7 @@ function drawChart(id, bars, kind, interactive) {
     if (!bar.seconds) fill.classList.add('empty');
     if (bar.key.startsWith(today())) fill.classList.add('current');
     fill.style.height = bar.seconds ? `${Math.max(10, Math.round((bar.seconds / max) * 100))}%` : '0%';
+    fill.style.animationDelay = `${Math.min(index, 14) * 32}ms`;
     fill.title = `${bar.label} · ${duration(bar.seconds)}`;
     fill.onclick = () => {
       if (interactive && bar.seconds != null && kind !== 'day') {
@@ -1276,9 +1310,10 @@ $('copy-primary').onclick = async () => {
   const label = useDdns ? '复制连接地址' : '复制 IPv6';
   try {
     await navigator.clipboard.writeText(value);
-    btn.querySelector('span').textContent = '已复制';
+    btn.classList.add('copied');
+    btn.querySelector('span').textContent = '已复制 ✓';
     toast(useDdns ? '固定域名已复制，直接填入串流软件即可' : '公网 IPv6 已复制');
-    setTimeout(() => { btn.querySelector('span').textContent = label; }, 1600);
+    setTimeout(() => { btn.classList.remove('copied'); btn.querySelector('span').textContent = label; }, 1600);
   } catch { toast('复制失败，请长按地址复制'); }
 };
 
@@ -1341,6 +1376,7 @@ $('doctor-run').onclick = async () => {
   const btn = $('doctor-run');
   btn.disabled = true;
   btn.classList.add('loading');
+  $('doctor-card').classList.add('scanning');
   btn.querySelector('.btn-text').textContent = '体检中…';
   setDot('doctor-dot', 'warn');
   text('doctor-badge', '探测中');
@@ -1357,6 +1393,7 @@ $('doctor-run').onclick = async () => {
   } finally {
     btn.disabled = false;
     btn.classList.remove('loading');
+    $('doctor-card').classList.remove('scanning');
     btn.querySelector('.btn-text').textContent = '一键体检';
   }
 };

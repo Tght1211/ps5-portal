@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>PS5 Portal</title>
 <link rel="icon" href="/assets/icon.svg">
-<link rel="stylesheet" href="/assets/app.css?v=20261208-apple8">
-<script src="/assets/app.js?v=20261208-apple8" defer></script>
+<link rel="stylesheet" href="/assets/app.css?v=20261208-apple9">
+<script src="/assets/app.js?v=20261208-apple9" defer></script>
 </head>
 <body>
 <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -44,12 +44,16 @@
 
 <!-- LOGIN -->
 <section id="login" class="login-page">
+ <div class="login-aurora" aria-hidden="true"></div>
  <div class="login-card-wrap">
   <div class="login-top-bar">
    <button id="theme-toggle-login" class="ghost-icon" type="button" title="切换浅色 / 深色" aria-label="切换主题"><svg class="icon"><use href="#i-moon"/></svg></button>
   </div>
   <div class="login-box">
-   <div class="login-mark"><svg class="icon lg"><use href="#i-game"/></svg></div>
+   <div class="login-mark-wrap">
+    <span class="login-halo" aria-hidden="true"></span>
+    <div class="login-mark"><svg class="icon lg"><use href="#i-game"/></svg></div>
+   </div>
    <h1>PS5 Portal</h1>
    <p class="lead">远程串流控制与网络体检中心</p>
    <form id="login-form" class="login-form">
@@ -82,7 +86,8 @@
     <strong>PS5 Portal</strong>
     <span class="brand-dot" id="brand-dot"></span>
    </a>
-   <nav class="top-tabs" aria-label="主导航">
+   <nav class="top-tabs" id="top-tabs" aria-label="主导航">
+    <span id="nav-slider" class="nav-slider" aria-hidden="true"></span>
     <button class="top-tab active" data-tab="overview" aria-current="page">概览</button>
     <button class="top-tab" data-tab="records" aria-current="false">记录</button>
     <button class="top-tab" data-tab="network" aria-current="false">网络</button>
@@ -111,30 +116,98 @@
     <button id="ack-change" class="btn-subtle sm" type="button">知道了</button>
    </div>
 
-   <!-- Hero Address Card -->
-   <section class="panel hero">
-    <div class="hero-meta">
-     <div class="hero-identity">
-      <span class="sq sq-blue"><svg class="icon sm"><use href="#i-game"/></svg></span>
-      <div>
-       <div class="hero-title-line"><strong id="ps5-state" class="hero-title">正在检测主机…</strong><span id="ps5-lan-tag" class="badge-soft" hidden></span></div>
-       <small id="hero-addr-hint" class="t3">远程直连地址 · 直接填入串流软件</small>
+   <!-- Hero Showcase Card with PS5 Hardware Illustration & Animated Live Topology -->
+   <section id="hero-card" class="panel hero">
+    <div class="hero-aurora" aria-hidden="true"></div>
+    <div class="hero-stage">
+     <div class="hero-main-col">
+      <div class="hero-meta">
+       <div class="hero-identity">
+        <span class="sq sq-blue"><svg class="icon sm"><use href="#i-game"/></svg></span>
+        <div>
+         <div class="hero-title-line"><strong id="ps5-state" class="hero-title">正在检测主机…</strong><span id="ps5-lan-tag" class="badge-soft" hidden></span></div>
+         <small id="hero-addr-hint" class="t3">远程直连地址 · 直接填入串流软件</small>
+        </div>
+       </div>
+       <button class="link-btn" type="button" data-tab="settings">主机设置 <svg class="icon xs"><use href="#i-chevron"/></svg></button>
+      </div>
+      <div class="hero-ip-row">
+       <div class="hero-primary-val">
+        <code id="host-primary" class="hero-ip">正在读取…</code>
+        <span id="hero-ddns-badge" class="ddns-live-pill" hidden>自动同步</span>
+       </div>
+       <button id="copy-primary" class="btn-primary sm copy-btn" type="button" disabled><svg class="icon sm"><use href="#i-copy"/></svg><span>复制地址</span></button>
+      </div>
+      <div id="hero-fallback-row" class="hero-fallback-row" hidden>
+       <span class="t3">当前指向公网 IPv6：</span>
+       <code id="host-ip" class="hero-fallback-ip">—</code>
+       <button id="copy-ip" class="link-btn fallback-copy" type="button">复制备用 IPv6</button>
       </div>
      </div>
-     <button class="link-btn" type="button" data-tab="settings">主机设置 <svg class="icon xs"><use href="#i-chevron"/></svg></button>
-    </div>
-    <div class="hero-ip-row">
-     <div class="hero-primary-val">
-      <code id="host-primary" class="hero-ip">正在读取…</code>
-      <span id="hero-ddns-badge" class="ddns-live-pill" hidden>自动同步</span>
+     <div class="ps5-art-wrap" aria-hidden="true">
+      <svg class="ps5-art" viewBox="0 0 130 156" fill="none" xmlns="http://www.w3.org/2000/svg">
+       <defs>
+        <linearGradient id="ps5-core" x1="65" y1="12" x2="65" y2="138" gradientUnits="userSpaceOnUse">
+         <stop offset="0%" stop-color="#2c313c"/>
+         <stop offset="50%" stop-color="#15181f"/>
+         <stop offset="100%" stop-color="#0d0f14"/>
+        </linearGradient>
+        <linearGradient id="ps5-wing-l" x1="22" y1="8" x2="56" y2="140" gradientUnits="userSpaceOnUse">
+         <stop offset="0%" stop-color="var(--ps5-wing-hi)"/>
+         <stop offset="100%" stop-color="var(--ps5-wing-lo)"/>
+        </linearGradient>
+        <linearGradient id="ps5-wing-r" x1="108" y1="8" x2="74" y2="140" gradientUnits="userSpaceOnUse">
+         <stop offset="0%" stop-color="var(--ps5-wing-hi)"/>
+         <stop offset="100%" stop-color="var(--ps5-wing-lo)"/>
+        </linearGradient>
+        <linearGradient id="ps5-led" x1="65" y1="14" x2="65" y2="122" gradientUnits="userSpaceOnUse">
+         <stop offset="0%" stop-color="var(--ps5-led-top)"/>
+         <stop offset="55%" stop-color="var(--ps5-led-mid)"/>
+         <stop offset="100%" stop-color="var(--ps5-led-top)" stop-opacity="0"/>
+        </linearGradient>
+        <radialGradient id="ps5-glow" cx="50%" cy="45%" r="50%">
+         <stop offset="0%" stop-color="var(--ps5-led-mid)" stop-opacity="0.42"/>
+         <stop offset="100%" stop-color="var(--ps5-led-mid)" stop-opacity="0"/>
+        </radialGradient>
+       </defs>
+       <ellipse cx="65" cy="74" rx="56" ry="62" fill="url(#ps5-glow)" class="ps5-ambient-glow"/>
+       <ellipse cx="65" cy="144" rx="34" ry="5" fill="#181c24" opacity="0.22"/>
+       <rect x="44" y="138" width="42" height="5.5" rx="2.75" fill="#232833"/>
+       <path d="M47 16 C47 13.5 52 12 65 12 C78 12 83 13.5 83 16 L80 138 L50 138 Z" fill="url(#ps5-core)"/>
+       <path class="ps5-led-strip" d="M47 18 C46 52 47.5 92 50 124" stroke="url(#ps5-led)" stroke-width="2.6" stroke-linecap="round"/>
+       <path class="ps5-led-strip" d="M83 18 C84 52 82.5 92 80 124" stroke="url(#ps5-led)" stroke-width="2.6" stroke-linecap="round"/>
+       <path d="M36 9 C42 10 47 15 48 25 C49.5 60 50.5 104 51 139 L40 139 C37 104 33.5 52 33 16 C32.9 11.2 33.8 8.7 36 9 Z" fill="url(#ps5-wing-l)" stroke="var(--ps5-wing-edge)" stroke-width="1"/>
+       <path d="M94 9 C88 10 83 15 82 25 C80.5 60 79.5 104 79 139 L90 139 C93 104 96.5 52 97 16 C97.1 11.2 96.2 8.7 94 9 Z" fill="url(#ps5-wing-r)" stroke="var(--ps5-wing-edge)" stroke-width="1"/>
+       <path d="M86 58 C94 64 98 86 95 139 L86 139 Z" fill="var(--ps5-wing-lo)" opacity="0.55"/>
+       <line x1="65" y1="22" x2="65" y2="128" stroke="#ffffff" stroke-opacity="0.08" stroke-width="1"/>
+       <rect x="63.5" y="108" width="3" height="8" rx="1.5" fill="#ffffff" opacity="0.22"/>
+      </svg>
      </div>
-     <button id="copy-primary" class="btn-primary sm copy-btn" type="button" disabled><svg class="icon sm"><use href="#i-copy"/></svg><span>复制地址</span></button>
     </div>
-    <div id="hero-fallback-row" class="hero-fallback-row" hidden>
-     <span class="t3">当前指向公网 IPv6：</span>
-     <code id="host-ip" class="hero-fallback-ip">—</code>
-     <button id="copy-ip" class="link-btn fallback-copy" type="button">复制备用 IPv6</button>
+
+    <!-- Live Animated Signal Topology -->
+    <div id="hero-topology" class="topo-strip" aria-label="串流实时链路拓扑">
+     <div class="topo-node">
+      <span class="topo-ico"><svg class="icon xs"><use href="#i-user"/></svg></span>
+      <div class="topo-text"><strong>远端设备</strong><small id="topo-remote-sub">随时可连</small></div>
+     </div>
+     <div class="topo-wire" aria-hidden="true"><svg viewBox="0 0 80 16" preserveAspectRatio="none"><line x1="0" y1="8" x2="80" y2="8" class="wire-base"/><line x1="0" y1="8" x2="80" y2="8" class="wire-flow"/></svg></div>
+     <div class="topo-node">
+      <span class="topo-ico teal"><svg class="icon xs"><use href="#i-globe"/></svg></span>
+      <div class="topo-text"><strong id="topo-v6-title">公网 IPv6</strong><small id="topo-v6-sub">直连入口</small></div>
+     </div>
+     <div class="topo-wire" aria-hidden="true"><svg viewBox="0 0 80 16" preserveAspectRatio="none"><line x1="0" y1="8" x2="80" y2="8" class="wire-base"/><line x1="0" y1="8" x2="80" y2="8" class="wire-flow delay-1"/></svg></div>
+     <div class="topo-node">
+      <span class="topo-ico indigo"><svg class="icon xs"><use href="#i-zap"/></svg></span>
+      <div class="topo-text"><strong>家里 Mac</strong><small id="topo-mac-sub">sing-box</small></div>
+     </div>
+     <div class="topo-wire" aria-hidden="true"><svg viewBox="0 0 80 16" preserveAspectRatio="none"><line x1="0" y1="8" x2="80" y2="8" class="wire-base"/><line x1="0" y1="8" x2="80" y2="8" class="wire-flow delay-2"/></svg></div>
+     <div class="topo-node">
+      <span class="topo-ico blue"><svg class="icon xs"><use href="#i-game"/></svg></span>
+      <div class="topo-text"><strong>PS5 主机</strong><small id="topo-ps5-sub">—</small></div>
+     </div>
     </div>
+
     <div class="hero-foot">
      <div class="status-inline"><span id="conn-dot" class="dot pulse"></span><strong id="connection-title" class="t1-sm">正在读取连接状态</strong><span id="connection-detail" class="t3"></span></div>
      <button class="link-btn" type="button" data-tab="network">网络体检 <svg class="icon xs"><use href="#i-chevron"/></svg></button>
@@ -238,10 +311,10 @@
    </div>
 
    <!-- Stream Doctor Gauge Panel -->
-   <section class="panel">
+   <section id="doctor-card" class="panel">
     <div class="panel-head">
      <div class="hero-identity">
-      <span class="sq sq-green"><svg class="icon sm"><use href="#i-radar"/></svg></span>
+      <span id="doctor-radar-ico" class="sq sq-green radar-ico"><svg class="icon sm"><use href="#i-radar"/></svg></span>
       <div><h2>串流网络体检</h2><p id="doctor-state" class="t3">并发探测 PS5 内网、Mac 无线、网关第一跳与公网 IPv6</p></div>
      </div>
      <div class="status-pill-soft"><span id="doctor-dot" class="dot"></span><span id="doctor-badge">待体检</span></div>
@@ -466,7 +539,22 @@
    <div class="two-col">
     <section class="panel">
      <div class="panel-head"><h2>系统建议</h2><span id="recommended-specs" class="badge-soft">—</span></div>
-     <div class="big-metric"><strong id="recommended-kbps">—</strong><span>kbps</span></div>
+     <div class="radial-meter-wrap">
+      <svg class="radial-meter" viewBox="0 0 200 116" aria-hidden="true">
+       <defs>
+        <linearGradient id="bitrate-arc-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+         <stop offset="0%" stop-color="#0071e3"/>
+         <stop offset="55%" stop-color="#32ade6"/>
+         <stop offset="100%" stop-color="#34c759"/>
+        </linearGradient>
+       </defs>
+       <path class="radial-track" d="M 22 102 A 78 78 0 0 1 178 102" fill="none" stroke-width="11" stroke-linecap="round"/>
+       <path id="bitrate-arc" class="radial-fill" d="M 22 102 A 78 78 0 0 1 178 102" fill="none" stroke="url(#bitrate-arc-grad)" stroke-width="11" stroke-linecap="round" stroke-dasharray="245" stroke-dashoffset="245"/>
+      </svg>
+      <div class="radial-center">
+       <div class="big-metric"><strong id="recommended-kbps">—</strong><span>kbps</span></div>
+      </div>
+     </div>
      <p id="recommendation-meta" class="t2">正在读取…</p>
      <p id="recommendation-reason" class="t3"></p>
      <div class="row-actions">
