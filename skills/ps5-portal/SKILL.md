@@ -50,6 +50,13 @@ description: >-
    python3 "<SKILL_DIR>/scripts/ps5_ctl.py" service status
    python3 "<SKILL_DIR>/scripts/ps5_ctl.py" service restart-portal
    ```
+5. **动态域名 DDNS（可选高级功能，集成 `ddns-go`）**
+   - 在 Web 面板「设置 → 高级功能 · 动态域名（DDNS）」配置子域名与 DNS 服务商凭据（支持火山引擎 TrafficRoute、阿里云、腾讯云、DNSPod、Cloudflare、华为云等），`ddns-go` 以 `-noweb` 后台守护运行并直接读取 `sing-box` 当前监听公网 IPv6（免疫透明代理干扰），密钥仅存放于本机 `0600` 运行时目录。
+   ```bash
+   python3 "<SKILL_DIR>/scripts/ps5_ctl.py" ddns status
+   python3 "<SKILL_DIR>/scripts/ps5_ctl.py" ddns sync
+   python3 "<SKILL_DIR>/scripts/ps5_ctl.py" ddns stop
+   ```
 
 ---
 

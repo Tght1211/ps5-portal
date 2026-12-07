@@ -86,6 +86,15 @@ def cmd_status(args):
     summary["health"] = health_state.get("health")
     summary["speed_status"] = health_state.get("speedStatus")
     summary["latest_speed"] = history[-1] if history else None
+    try:
+        import ddns_manager
+        dstat = ddns_manager.status(relay_dir, check_dns=False)
+        summary["ddns"] = {
+            k: dstat.get(k)
+            for k in ("installed", "version", "enabled", "running", "domain", "providerName", "syncState", "syncMessage")
+        }
+    except Exception:
+        summary["ddns"] = None
     summary["portal_listening"] = _check_port("127.0.0.1", args.portal_port)
     summary["logs"] = {
         name: (relay_dir / name).stat().st_size
@@ -211,6 +220,19 @@ def cmd_service(args):
         _print_json({"restarted": target, "ok": True})
 
 
+def cmd_ddns(args):
+    relay_dir = Path(args.relay_dir)
+    _add_relay_path(relay_dir)
+    import ddns_manager
+
+    if args.action == "status":
+        _print_json(ddns_manager.status(relay_dir, check_dns=True))
+    elif args.action == "sync":
+        _print_json(ddns_manager.sync_now(relay_dir))
+    elif args.action == "stop":
+        _print_json(ddns_manager.save_config({"enabled": False}, relay_dir))
+
+
 def cmd_doctor(args):
     if not STREAM_DOCTOR.is_file():
         raise SystemExit(f"stream_doctor.py not found at {STREAM_DOCTOR}")
@@ -273,6 +295,12 @@ def build_parser():
     ssub = p_svc.add_subparsers(dest="action", required=True)
     ssub.add_parser("status").set_defaults(func=cmd_service)
     ssub.add_parser("restart-portal").set_defaults(func=cmd_service)
+
+    p_ddns = sub.add_parser("ddns", help="Inspect, sync, or stop optional ddns-go Dynamic DNS")
+    dsub = p_ddns.add_subparsers(dest="action", required=True)
+    dsub.add_parser("status").set_defaults(func=cmd_ddns)
+    dsub.add_parser("sync").set_defaults(func=cmd_ddns)
+    dsub.add_parser("stop").set_defaults(func=cmd_ddns)
 
     p_doc = sub.add_parser("doctor", help="Forward directly to integrated stream_doctor.py")
     p_doc.add_argument("doctor_args", nargs=argparse.REMAINDER)

@@ -13,7 +13,7 @@ cp "$REPO_ROOT/portal/portal.py" "$PORTAL_DIR/portal.py"
 cp "$REPO_ROOT/portal/static/"* "$PORTAL_DIR/static/"
 
 echo "[2/3] 同步 Relay 辅助脚本与 Stream Doctor 诊断引擎到 $RELAY_DIR ..."
-for f in console_target.py ipv6_interface.py ipv6-watch.py network_health.py network_monitor.py relay_manager.py relay_status.py usage_tracker.py portal_account.py; do
+for f in console_target.py ddns_manager.py ipv6_interface.py ipv6-watch.py network_health.py network_monitor.py relay_manager.py relay_status.py usage_tracker.py portal_account.py; do
   cp "$REPO_ROOT/relay/$f" "$RELAY_DIR/$f"
 done
 cp "$REPO_ROOT/skills/ps5-portal/scripts/stream_doctor.py" "$RELAY_DIR/stream_doctor.py"

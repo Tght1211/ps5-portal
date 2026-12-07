@@ -859,6 +859,96 @@ textarea.clean-input { min-height: 68px; resize: vertical; line-height: 1.5; }
 .feedback.ok { color: var(--green); }
 .feedback.inset { padding: 10px 22px 14px; border-top: 1px solid var(--line); }
 
+/* Overview Hero DDNS Row & Advanced DDNS Settings */
+.hero-ddns-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 16px;
+  border-radius: 14px;
+  background: var(--surface-sub);
+  border: 1px solid var(--line);
+}
+.hero-ddns-left { display: flex; align-items: center; gap: 11px; min-width: 0; }
+.hero-ddns-meta { min-width: 0; display: grid; gap: 2px; }
+.hero-ddns-meta > span { font-size: 11.5px; }
+.hero-ddns-code {
+  font: 600 14px/1.35 var(--mono);
+  color: var(--t1);
+  overflow-wrap: anywhere;
+}
+.sq-mini { width: 30px; height: 30px; border-radius: 9px; }
+.inline-badge { margin-left: 6px; vertical-align: 1px; font-weight: 500; }
+.mono-sm { font: 11.5px/1.45 var(--mono); color: var(--t3); overflow-wrap: anywhere; }
+
+.ddns-details { border-top: 1px solid var(--line); }
+.ddns-details > summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 22px;
+  font-size: 13.5px;
+  font-weight: 550;
+  color: var(--accent);
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s;
+}
+.ddns-details > summary::-webkit-details-marker { display: none; }
+.ddns-details > summary::after {
+  content: "展开";
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--t3);
+}
+.ddns-details[open] > summary::after { content: "收起"; }
+.ddns-details > summary:hover { background: var(--surface-hover); }
+
+.ddns-form {
+  padding: 16px 22px 20px;
+  border-top: 1px solid var(--line);
+  background: var(--surface-sub);
+  display: grid;
+  gap: 14px;
+}
+.ddns-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.clean-pw { display: flex; align-items: center; gap: 6px; }
+.clean-pw .clean-input { flex: 1; }
+.ddns-form-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding-top: 4px;
+}
+.ddns-logs-wrap {
+  border-top: 1px solid var(--line);
+  padding: 12px 22px 16px;
+  background: var(--surface-sub);
+  display: grid;
+  gap: 8px;
+}
+.ddns-logs {
+  margin: 0;
+  padding: 12px 14px;
+  border-radius: 11px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font: 11.5px/1.6 var(--mono);
+  color: var(--t2);
+  white-space: pre-wrap;
+  word-break: break-all;
+  max-height: 168px;
+  overflow-y: auto;
+}
+
 /* Mobile Floating Glass Dock */
 .mobile-dock { display: none; }
 
@@ -878,6 +968,13 @@ textarea.clean-input { min-height: 68px; resize: vertical; line-height: 1.5; }
   .stat-cell:nth-child(n+3) { border-top: 1px solid var(--line); }
   .two-col { grid-template-columns: 1fr; gap: 16px; }
   .hero-ip-row { flex-direction: column; align-items: stretch; gap: 12px; }
+  .hero-ddns-row { flex-direction: column; align-items: stretch; gap: 10px; }
+  .hero-ddns-row .row-actions { justify-content: space-between; }
+  .ddns-details > summary { padding: 14px 18px; }
+  .ddns-form, .ddns-logs-wrap { padding: 14px 18px 18px; }
+  .ddns-grid { grid-template-columns: 1fr; }
+  .ddns-form-foot { flex-direction: column; align-items: stretch; }
+  .ddns-form-foot .btn-primary { width: 100%; }
   .hero-ip { font-size: 15px; }
   .copy-btn { width: 100%; }
   .g-row { padding: 14px 18px; }

@@ -321,6 +321,7 @@ def create_app(root=ROOT, relay=RELAY, testing=False):
     app.extensions['portal_runtime']=runtime
     failures=deque();rate_lock=threading.Lock();test_slots={}
     doctor_lock=threading.Lock();doctor_state={'running':False,'result':None,'error':None}
+    ddns_lock=threading.Lock()
 
     def find_stream_doctor():
         for candidate in (
@@ -427,6 +428,12 @@ def create_app(root=ROOT, relay=RELAY, testing=False):
         result['trafficTotal']=dict(total)
         result['username']=g.account['username']
         result['scope']='单朋友共享记录 · 本机全部远程连接'
+        try:
+            dm=ddns_helper()
+            dstat=dm.status(relay,check_dns=False)
+            result['ddns']={k:dstat.get(k) for k in ('installed','enabled','running','domain','providerName','syncState')}
+        except Exception:
+            result['ddns']=None
         return jsonify(result)
 
     @app.get('/api/stats')
@@ -490,6 +497,50 @@ def create_app(root=ROOT, relay=RELAY, testing=False):
         if str(helper_dir) not in sys.path: sys.path.insert(0,str(helper_dir))
         import relay_manager, relay_status
         return relay_manager, relay_status
+
+    def ddns_helper():
+        helper_dir=relay if (relay/'ddns_manager.py').exists() else Path(__file__).resolve().parent.parent/'relay'
+        if str(helper_dir) not in sys.path: sys.path.insert(0,str(helper_dir))
+        import ddns_manager
+        return ddns_manager
+
+    @app.get('/api/ddns')
+    def ddns_status():
+        dm=ddns_helper()
+        try:
+            return jsonify(dm.status(relay,check_dns=True))
+        except Exception:
+            return jsonify(error='暂时无法读取动态域名状态，请稍后刷新。'),503
+
+    @app.post('/api/ddns/config')
+    def ddns_config():
+        data=request.get_json()
+        if not isinstance(data,dict): abort(400)
+        if not ddns_lock.acquire(False):
+            return jsonify(error='动态域名配置正在应用，请稍后重试。'),409
+        try:
+            dm=ddns_helper()
+            return jsonify(dm.save_config(data,relay))
+        except dm.Problem as exc:
+            return jsonify(error=str(exc)),422
+        except Exception:
+            return jsonify(error='保存动态域名配置失败，请稍后重试。'),503
+        finally:
+            ddns_lock.release()
+
+    @app.post('/api/ddns/sync')
+    def ddns_sync():
+        if not ddns_lock.acquire(False):
+            return jsonify(error='正在执行同步，请稍候。'),409
+        try:
+            dm=ddns_helper()
+            return jsonify(dm.sync_now(relay))
+        except dm.Problem as exc:
+            return jsonify(error=str(exc)),422
+        except Exception:
+            return jsonify(error='触发动态域名同步失败，请稍后重试。'),503
+        finally:
+            ddns_lock.release()
 
     @app.get('/api/access')
     def access_list():

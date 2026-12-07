@@ -128,6 +128,11 @@ async function api(path, body, options = {}) {
 function signedOut() {
   auth = false;
   resetConsole();
+  ddnsUI.loaded = false;
+  ddnsUI.busy = false;
+  ddnsUI.dirty = false;
+  ddnsUI.data = null;
+  $('ddns-secret').value = '';
   setPasswordVisible(false);
   clearTimeout(toastTimer);
   $('toast').hidden = true;
@@ -160,6 +165,7 @@ function switchTab(next) {
     loadConsole();
     resumeConsoleSearch();
     loadAccess();
+    loadDdns();
     if (dashboard?.username && !$('account-username').value) $('account-username').value = dashboard.username;
   }
 }
@@ -221,6 +227,14 @@ function renderDashboard(d) {
   renderHost(r.host);
   $('copy-ip').disabled = !r.host || !r.addressValid;
   text('ps5-state', r.ps5Valid ? `PlayStation 5 · ${r.ps5 || ''} 在线` : r.ps5 ? `PS5 (${r.ps5}) 暂未响应` : 'PS5 待核对');
+
+  const ddns = d.ddns || null;
+  const showHeroDdns = Boolean(ddns && ddns.enabled && ddns.domain);
+  $('hero-ddns-row').hidden = !showHeroDdns;
+  if (showHeroDdns) {
+    text('hero-ddns-domain', ddns.domain);
+    text('hero-ddns-badge', ddns.running ? '自动同步中' : '服务已停');
+  }
 
   const change = r.addressChange;
   const eventKey = change ? `${change.changedAt}|${change.newHost}` : null;
@@ -1007,6 +1021,124 @@ async function switchAccessMode(nextOpen) {
   }
 }
 
+/* Advanced Feature: ddns-go Dynamic DNS */
+const ddnsUI = { loaded: false, busy: false, dirty: false, providers: [], data: null };
+
+function updateDdnsProviderFields() {
+  const pid = $('ddns-provider').value;
+  const p = ddnsUI.providers.find(x => x.id === pid);
+  if (!p) return;
+  $('ddns-id-wrap').hidden = !p.idRequired;
+  text('ddns-id-label', p.idLabel || 'AccessKey ID');
+  $('ddns-id').placeholder = p.idRequired ? `输入 ${p.idLabel}` : '留空即可';
+  text('ddns-secret-label', p.secretLabel || 'Secret / Token');
+  const hasSaved = Boolean(ddnsUI.data && ddnsUI.data.hasSecret && ddnsUI.data.provider === pid);
+  $('ddns-secret').placeholder = hasSaved
+    ? `已保存（${ddnsUI.data.secretMask || '••••'}），留空保持不变`
+    : `输入 ${p.secretLabel || 'Secret / Token'}`;
+  $('ddns-ext-wrap').hidden = !p.extLabel;
+  if (p.extLabel) text('ddns-ext-label', p.extLabel);
+}
+
+function setDdnsBusy(flag) {
+  ddnsUI.busy = flag;
+  $('ddns-enabled').disabled = flag || !ddnsUI.data?.installed;
+  $('ddns-sync-btn').disabled = flag || !ddnsUI.data?.installed || !ddnsUI.data?.configured;
+  $('ddns-save-btn').disabled = flag || !ddnsUI.data?.installed;
+  $('ddns-refresh').disabled = flag;
+}
+
+function renderDdns(data, forceFill = false) {
+  ddnsUI.data = data;
+  ddnsUI.loaded = true;
+  if (Array.isArray(data.providers) && data.providers.length) {
+    ddnsUI.providers = data.providers;
+    const sel = $('ddns-provider');
+    if (sel.options.length !== data.providers.length) {
+      sel.replaceChildren();
+      data.providers.forEach(p => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.name;
+        sel.append(opt);
+      });
+    }
+  }
+
+  const verEl = $('ddns-version');
+  if (data.version) {
+    verEl.textContent = data.version;
+    verEl.hidden = false;
+  } else {
+    verEl.hidden = true;
+  }
+
+  $('ddns-enabled').checked = Boolean(data.enabled);
+  const summary = !data.installed
+    ? '未检测到 ddns-go 程序，请先在 Mac 上安装'
+    : data.enabled && data.domain
+      ? `${data.providerName} · ${data.domain} · 每 ${data.interval} 秒检查`
+      : data.configured
+        ? `已配置 ${data.domain}（当前未开启）`
+        : '可选高级功能 · 绑定固定子域名，换 IPv6 无需手动改地址';
+  text('ddns-summary', summary);
+
+  const showStatus = Boolean(data.installed && (data.configured || data.domain));
+  $('ddns-status-row').hidden = !showStatus;
+  if (showStatus) {
+    const tone = data.syncState === 'synced' ? 'good'
+      : (data.syncState === 'mismatch' || data.syncState === 'unresolved') ? 'warn'
+      : data.syncState === 'stopped' ? 'bad' : '';
+    setDot('ddns-dot', tone);
+    text('ddns-sync-msg', data.syncMessage || '—');
+    const resolvedTxt = data.resolvedIpv6 && data.resolvedIpv6.length
+      ? `AAAA 解析：${data.resolvedIpv6[0]}`
+      : 'AAAA 解析：暂无公网记录';
+    const activeTxt = data.activeIpv6 ? `本机监听：${data.activeIpv6}` : '本机监听：—';
+    text('ddns-dns-detail', `${resolvedTxt}  ·  ${activeTxt}`);
+    $('ddns-copy-domain').hidden = !data.domain;
+  }
+
+  if (forceFill || !ddnsUI.dirty) {
+    $('ddns-provider').value = data.provider || 'trafficroute';
+    $('ddns-domain').value = data.domain || '';
+    $('ddns-id').value = data.id || '';
+    $('ddns-ext').value = data.extParam || '';
+    $('ddns-ttl').value = data.ttl || '600';
+    $('ddns-interval').value = String(data.interval || 120);
+    if (forceFill) {
+      $('ddns-secret').value = '';
+      ddnsUI.dirty = false;
+    }
+  }
+  updateDdnsProviderFields();
+
+  const logs = data.recentLogs || [];
+  $('ddns-logs-wrap').hidden = !logs.length;
+  if (logs.length) text('ddns-logs', logs.join('\n'));
+  setDdnsBusy(ddnsUI.busy);
+}
+
+async function loadDdns(forceFill = false) {
+  if (!auth || ddnsUI.busy) return;
+  try {
+    const data = await api('/ddns');
+    if (auth) renderDdns(data, forceFill);
+  } catch (e) {
+    if (auth) notice('ddns-error', e.message);
+  }
+}
+
+async function copyDomainText(domain) {
+  if (!domain) return;
+  try {
+    await navigator.clipboard.writeText(domain);
+    toast('动态域名已复制');
+  } catch {
+    toast('复制失败，请手动选中复制');
+  }
+}
+
 async function loadConfigHistory() {
   const rows = await api('/bitrate/history');
   const root = $('bitrate-history');
@@ -1078,6 +1210,18 @@ $('copy-ip').onclick = async () => {
     toast('公网 IPv6 已复制');
     setTimeout(() => { btn.querySelector('span').textContent = '复制 IPv6'; }, 1600);
   } catch { toast('复制失败，请长按地址复制'); }
+};
+
+$('copy-ddns').onclick = async () => {
+  const domain = dashboard?.ddns?.domain;
+  if (!domain) return;
+  const btn = $('copy-ddns');
+  try {
+    await navigator.clipboard.writeText(domain);
+    btn.querySelector('span').textContent = '已复制';
+    toast('动态域名已复制');
+    setTimeout(() => { btn.querySelector('span').textContent = '复制域名'; }, 1600);
+  } catch { toast('复制失败'); }
 };
 
 document.querySelectorAll('[data-tab]').forEach(el => {
@@ -1202,6 +1346,93 @@ $('access-add-form').onsubmit = async e => {
     accessUI.busy = false;
     btn.disabled = false;
     updateAccessBtns();
+  }
+};
+
+/* DDNS Controls */
+$('ddns-refresh').onclick = () => { notice('ddns-error', ''); notice('ddns-message', ''); loadDdns(false); };
+$('ddns-copy-domain').onclick = () => copyDomainText(ddnsUI.data?.domain);
+$('ddns-provider').onchange = () => { ddnsUI.dirty = true; updateDdnsProviderFields(); };
+['ddns-domain', 'ddns-id', 'ddns-secret', 'ddns-ext', 'ddns-ttl', 'ddns-interval'].forEach(id => {
+  $(id).oninput = () => { ddnsUI.dirty = true; };
+});
+$('toggle-ddns-secret').onclick = () => {
+  const inp = $('ddns-secret');
+  const visible = inp.type === 'password';
+  inp.type = visible ? 'text' : 'password';
+  $('toggle-ddns-secret').setAttribute('aria-pressed', String(visible));
+  $('toggle-ddns-secret').querySelector('use').setAttribute('href', visible ? '#i-eye-off' : '#i-eye');
+};
+$('ddns-enabled').onchange = async () => {
+  if (ddnsUI.busy) return;
+  const nextEnabled = $('ddns-enabled').checked;
+  if (nextEnabled && !ddnsUI.data?.configured) {
+    $('ddns-enabled').checked = false;
+    $('ddns-details').open = true;
+    notice('ddns-error', '');
+    notice('ddns-message', '请先在下方填写子域名与 DNS 服务商凭据，点击「保存并应用」即可自动开启。');
+    $('ddns-domain').focus();
+    return;
+  }
+  setDdnsBusy(true);
+  notice('ddns-error', '');
+  notice('ddns-message', nextEnabled ? '正在启动 ddns-go 并触发首次同步…' : '正在停止 ddns-go 后台同步…');
+  try {
+    const res = await api('/ddns/config', { enabled: nextEnabled });
+    renderDdns(res, false);
+    notice('ddns-message', res.enabled ? 'ddns-go 后台自动同步已开启' : '已停止 ddns-go 后台同步');
+    await refresh();
+  } catch (err) {
+    $('ddns-enabled').checked = !nextEnabled;
+    notice('ddns-message', '');
+    notice('ddns-error', err.message);
+  } finally {
+    setDdnsBusy(false);
+  }
+};
+$('ddns-form').onsubmit = async e => {
+  e.preventDefault();
+  if (ddnsUI.busy) return;
+  setDdnsBusy(true);
+  notice('ddns-error', '');
+  notice('ddns-message', '正在保存配置并触发同步…');
+  try {
+    const payload = {
+      enabled: true,
+      provider: $('ddns-provider').value,
+      domain: $('ddns-domain').value.trim(),
+      id: $('ddns-id').value.trim(),
+      secret: $('ddns-secret').value.trim(),
+      extParam: $('ddns-ext').value.trim(),
+      ttl: $('ddns-ttl').value.trim() || '600',
+      interval: Number($('ddns-interval').value) || 120,
+    };
+    const res = await api('/ddns/config', payload);
+    renderDdns(res, true);
+    notice('ddns-message', res.syncState === 'synced' ? '已保存并完成公网 DNS AAAA 同步' : '配置已保存并启动 ddns-go（DNS 生效通常需数秒，可稍后点刷新校验）');
+    await refresh();
+  } catch (err) {
+    notice('ddns-message', '');
+    notice('ddns-error', err.message);
+  } finally {
+    setDdnsBusy(false);
+  }
+};
+$('ddns-sync-btn').onclick = async () => {
+  if (ddnsUI.busy) return;
+  setDdnsBusy(true);
+  notice('ddns-error', '');
+  notice('ddns-message', '正在强制触发 ddns-go 同步并校验公网 AAAA…');
+  try {
+    const res = await api('/ddns/sync', {});
+    renderDdns(res, false);
+    notice('ddns-message', res.syncState === 'synced' ? '同步成功，公网 AAAA 已指向本机当前 IPv6' : (res.syncMessage || '已触发同步，请查看下方日志'));
+    await refresh();
+  } catch (err) {
+    notice('ddns-message', '');
+    notice('ddns-error', err.message);
+  } finally {
+    setDdnsBusy(false);
   }
 };
 
