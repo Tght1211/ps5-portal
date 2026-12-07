@@ -238,9 +238,7 @@ function renderBrowserSpeed() {
 
 function renderDashboard(d) {
   text('player-name', d.username || '');
-  text('snav-account-sub', d.username || '登录与改密');
   const r = d.relay || {};
-  if (r.ps5) text('snav-console-sub', r.ps5);
   const ready = r.running && r.addressValid && r.listenersValid && r.ps5Valid && !d.stale && !d.error;
   const tone = ready ? 'good' : 'warn';
   setDot('live-dot', tone);
@@ -324,7 +322,6 @@ function renderDashboard(d) {
 
   const advice = d.recommendation || {};
   text('recommended-kbps', advice.bitrateKbps ? advice.bitrateKbps.toLocaleString() : '—');
-  if (advice.bitrateKbps) text('snav-bitrate-sub', `建议 ${(advice.bitrateKbps / 1000).toFixed(1)} Mbps`);
   const arc = $('bitrate-arc');
   if (arc) {
     const ratio = advice.bitrateKbps ? Math.max(0.08, Math.min(1, advice.bitrateKbps / 30000)) : 0;
@@ -1062,9 +1059,6 @@ function updateAccessBtns() {
   $('access-mode-restricted').disabled = accessUI.busy || !accessUI.loaded;
   $('access-mode-open').classList.toggle('active', accessUI.loaded && accessUI.openAccess);
   $('access-mode-restricted').classList.toggle('active', accessUI.loaded && !accessUI.openAccess);
-  if (accessUI.loaded) {
-    text('snav-access-sub', accessUI.openAccess ? '开放模式' : `白名单 (${accessUI.devices.length} 台)`);
-  }
 }
 
 function renderAccess(data) {
@@ -1221,7 +1215,6 @@ function renderDdns(data, forceFill = false) {
         ? `已配置 ${data.domain}（当前未开启）`
         : '可选高级功能 · 绑定固定子域名，换 IPv6 无需手动改地址';
   text('ddns-summary', summary);
-  text('snav-ddns-sub', data.enabled && data.domain ? (data.syncState === 'synced' ? '已同步' : data.domain) : '未开启');
 
   const showStatus = Boolean(data.installed && (data.configured || data.domain));
   $('ddns-status-row').hidden = !showStatus;
@@ -1311,21 +1304,7 @@ function setPasswordVisible(visible) {
   $('toggle-password').querySelector('use').setAttribute('href', visible ? '#i-eye-off' : '#i-eye');
 }
 
-/* Settings Split-View Sub-Navigation, Presets & Password Strength */
-let settingsPane = 'console';
-function switchSettingsPane(name) {
-  settingsPane = name;
-  document.querySelectorAll('[data-snav]').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.snav === name);
-  });
-  document.querySelectorAll('[data-spane]').forEach(pane => {
-    pane.hidden = pane.dataset.spane !== name;
-  });
-}
-document.querySelectorAll('[data-snav]').forEach(btn => {
-  btn.onclick = () => switchSettingsPane(btn.dataset.snav);
-});
-
+/* Bitrate Presets & Password Strength */
 function syncPresetChips() {
   const cur = String($('bitrate').value || '').trim();
   document.querySelectorAll('[data-preset-kbps]').forEach(btn => {
@@ -1346,7 +1325,7 @@ $('account-new-pw').addEventListener('input', () => {
   const pw = $('account-new-pw').value;
   if (!pw) {
     setGauge('pw-strength-bar', 0, '');
-    text('pw-strength-label', '留空则保持原密码');
+    text('pw-strength-label', '新密码（留空不改）');
     return;
   }
   let score = 0;
@@ -1728,7 +1707,7 @@ $('account-form').onsubmit = async e => {
     $('account-current-pw').value = '';
     $('account-new-pw').value = '';
     setGauge('pw-strength-bar', 0, '');
-    text('pw-strength-label', '留空则保持原密码');
+    text('pw-strength-label', '新密码（留空不改）');
     if (res.changed) {
       text('player-name', res.username);
       notice('account-message', '已更新，其他设备需重新登录');

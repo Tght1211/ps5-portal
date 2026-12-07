@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>PS5 Portal</title>
 <link rel="icon" href="/assets/icon.svg">
-<link rel="stylesheet" href="/assets/app.css?v=20261208-apple11">
-<script src="/assets/app.js?v=20261208-apple11" defer></script>
+<link rel="stylesheet" href="/assets/app.css?v=20261208-apple12">
+<script src="/assets/app.js?v=20261208-apple12" defer></script>
 </head>
 <body>
 <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -371,268 +371,234 @@
    </section>
   </section>
 
-  <!-- 4. SETTINGS (macOS Sequoia Split-View Style) -->
+  <!-- 4. SETTINGS (Apple Control Center 2-Column Bento Grid) -->
   <section id="settings" class="page" hidden>
    <div class="page-head">
     <h1>设置</h1>
-    <span class="t3">主机转发、访问安全、动态域名与串流参数</span>
    </div>
 
-   <div class="settings-layout">
-    <!-- Left Settings Sidebar (Desktop) / Horizontal Pill Strip (Mobile) -->
-    <aside class="settings-nav" aria-label="设置分类">
-     <button class="snav-item active" data-snav="console" type="button">
-      <span class="sq sq-blue sq-nav"><svg class="icon xs"><use href="#i-game"/></svg></span>
-      <span class="snav-text"><strong>PS5 主机</strong><small id="snav-console-sub">转发与发现</small></span>
-     </button>
-     <button class="snav-item" data-snav="access" type="button">
-      <span class="sq sq-amber sq-nav"><svg class="icon xs"><use href="#i-shield"/></svg></span>
-      <span class="snav-text"><strong>访问权限</strong><small id="snav-access-sub">开放 / 白名单</small></span>
-     </button>
-     <button class="snav-item" data-snav="ddns" type="button">
-      <span class="sq sq-teal sq-nav"><svg class="icon xs"><use href="#i-globe"/></svg></span>
-      <span class="snav-text"><strong>动态域名</strong><small id="snav-ddns-sub">ddns-go</small></span>
-     </button>
-     <button class="snav-item" data-snav="bitrate" type="button">
-      <span class="sq sq-indigo sq-nav"><svg class="icon xs"><use href="#i-zap"/></svg></span>
-      <span class="snav-text"><strong>码率参数</strong><small id="snav-bitrate-sub">画质与建议</small></span>
-     </button>
-     <button class="snav-item" data-snav="account" type="button">
-      <span class="sq sq-green sq-nav"><svg class="icon xs"><use href="#i-lock"/></svg></span>
-      <span class="snav-text"><strong>账号安全</strong><small id="snav-account-sub">登录与改密</small></span>
-     </button>
-    </aside>
-
-    <!-- Right Detail Stage -->
-    <div class="settings-stage">
-
-     <!-- Pane 1: PS5 Console Target -->
-     <div class="settings-pane" data-spane="console">
-      <div class="spane-head">
-       <h2>PS5 主机转发</h2>
-       <p class="t3">管理公网 IPv6 流量指向的局域网 PS5 主机，支持多网段自动发现与跟随。</p>
+   <!-- Bento Row 1: PS5 Target + IPv6 Access Control -->
+   <div class="two-col bento-row">
+    <section id="console-card" class="panel bento-card">
+     <div class="bento-head">
+      <div class="g-lead">
+       <span class="sq sq-blue"><svg class="icon sm"><use href="#i-game"/></svg></span>
+       <div class="g-main"><strong>PS5 主机转发</strong><small id="console-selected">读取中…</small></div>
       </div>
-      <section id="console-card" class="panel grouped">
-       <div class="g-row">
-        <div class="g-lead"><span class="sq sq-blue"><svg class="icon sm"><use href="#i-game"/></svg></span><div class="g-main"><strong>当前目标地址</strong><small id="console-selected">读取中…</small></div></div>
-        <div class="row-actions"><code id="console-current-ip" class="mono-val">—</code><button id="console-refresh" class="ghost-icon" type="button" aria-label="刷新"><svg class="icon sm"><use href="#i-refresh"/></svg></button></div>
-       </div>
-       <fieldset id="console-controls" class="g-fieldset" disabled>
-        <label class="g-row clickable">
-         <div class="g-lead"><span class="sq sq-green"><svg class="icon sm"><use href="#i-radar"/></svg></span><div class="g-main"><strong>自动发现并跟随 PS5</strong><small id="console-watch">每 30 秒检查主网与共享网段</small></div></div>
-         <input id="console-auto" class="ios-switch" type="checkbox">
-        </label>
-        <div class="g-row">
-         <div class="g-lead"><span class="sq sq-indigo"><svg class="icon sm"><use href="#i-network"/></svg></span><div class="g-main"><strong>扫描局域网 PS5</strong><small id="console-search-state">自动扫描本机已配置局域网网段</small></div></div>
-         <button id="console-search" class="btn-subtle sm" type="button">搜索</button>
-        </div>
-        <div id="console-devices" class="g-sublist" hidden></div>
-        <div class="g-row stack-sm">
-         <div class="g-lead"><span class="sq sq-gray"><svg class="icon sm"><use href="#i-sliders"/></svg></span><div class="g-main"><label for="console-ip"><strong>手动指定 IPv4</strong></label><small>应用前自动核对设备 ID</small></div></div>
-         <div class="inline-action">
-          <input id="console-ip" class="clean-input" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="15" placeholder="例如 192.168.1.50">
-          <button id="console-apply" class="btn-primary sm" type="button">应用</button>
-         </div>
-        </div>
-       </fieldset>
-       <p id="console-error" class="feedback error inset" role="alert" hidden></p>
-       <p id="console-message" class="feedback ok inset" role="status" aria-live="polite" hidden></p>
-      </section>
+      <div class="row-actions">
+       <code id="console-current-ip" class="mono-val">—</code>
+       <button id="console-refresh" class="ghost-icon" type="button" aria-label="刷新"><svg class="icon sm"><use href="#i-refresh"/></svg></button>
+      </div>
      </div>
-
-     <!-- Pane 2: IPv6 Access Control -->
-     <div class="settings-pane" data-spane="access" hidden>
-      <div class="spane-head">
-       <h2>公网 IPv6 访问权限</h2>
-       <p class="t3">控制哪些外网 IPv6 客户端可以接入家里转发端口，修改后自动热重载 sing-box。</p>
+     <fieldset id="console-controls" class="bento-body" disabled>
+      <label class="bento-row-item clickable">
+       <div class="g-main"><strong>自动发现并跟随 PS5</strong><small id="console-watch">每 30 秒检查主网与共享网段</small></div>
+       <input id="console-auto" class="ios-switch" type="checkbox">
+      </label>
+      <div class="bento-row-item">
+       <div class="g-main"><strong>扫描局域网 PS5</strong><small id="console-search-state">自动扫描本机已配置局域网网段</small></div>
+       <button id="console-search" class="btn-subtle sm" type="button">搜索</button>
       </div>
-      <section id="access-card" class="panel grouped">
-       <div class="g-row stack-sm">
-        <div class="g-lead"><span class="sq sq-amber"><svg class="icon sm"><use href="#i-shield"/></svg></span><div class="g-main"><strong>访问模式</strong><small id="access-mode-desc">读取中…</small></div></div>
-        <div class="seg sm" role="group" aria-label="访问模式">
-         <button id="access-mode-open" type="button">开放模式</button>
-         <button id="access-mode-restricted" type="button">白名单</button>
-        </div>
-       </div>
-       <div class="g-row">
-        <div class="g-lead"><span class="sq sq-teal"><svg class="icon sm"><use href="#i-user"/></svg></span><div class="g-main"><strong>已登记白名单</strong><small id="access-count">—</small></div></div>
-        <button id="access-refresh" class="ghost-icon" type="button" aria-label="刷新白名单"><svg class="icon sm"><use href="#i-refresh"/></svg></button>
-       </div>
-       <div id="access-devices" class="g-sublist"></div>
-       <form id="access-add-form" class="g-form">
-        <input id="access-name" class="clean-input" maxlength="64" placeholder="设备备注（如：朋友的 iPad）" required>
-        <input id="access-ip" class="clean-input mono" autocomplete="off" spellcheck="false" placeholder="公网 IPv6（如：2001:db8:...）" required>
-        <button class="btn-subtle sm" type="submit">添加</button>
-       </form>
-       <p id="access-error" class="feedback error inset" role="alert" hidden></p>
-       <p id="access-message" class="feedback ok inset" role="status" aria-live="polite" hidden></p>
-      </section>
+      <div id="console-devices" class="bento-sublist" hidden></div>
+      <div class="bento-foot-form">
+       <input id="console-ip" class="clean-input mono" type="text" inputmode="decimal" autocomplete="off" spellcheck="false" maxlength="15" placeholder="手动指定 PS5 IPv4（如 192.168.1.50）">
+       <button id="console-apply" class="btn-primary sm" type="button">应用</button>
+      </div>
+     </fieldset>
+     <p id="console-error" class="feedback error" role="alert" hidden></p>
+     <p id="console-message" class="feedback ok" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <section id="access-card" class="panel bento-card">
+     <div class="bento-head">
+      <div class="g-lead">
+       <span class="sq sq-amber"><svg class="icon sm"><use href="#i-shield"/></svg></span>
+       <div class="g-main"><strong>公网 IPv6 访问权限</strong><small id="access-mode-desc">读取中…</small></div>
+      </div>
+      <div class="seg sm" role="group" aria-label="访问模式">
+       <button id="access-mode-open" type="button">开放</button>
+       <button id="access-mode-restricted" type="button">白名单</button>
+      </div>
      </div>
-
-     <!-- Pane 3: Advanced DDNS (ddns-go) -->
-     <div class="settings-pane" data-spane="ddns" hidden>
-      <div class="spane-head">
-       <h2>动态域名（DDNS）</h2>
-       <p class="t3">通过内置 ddns-go 将固定子域名持续指向本机监听公网 IPv6，运营商换前缀无需改客户端。</p>
+     <div class="bento-body">
+      <div class="bento-row-item compact">
+       <div class="g-main"><strong>已登记白名单</strong><small id="access-count">—</small></div>
+       <button id="access-refresh" class="ghost-icon" type="button" aria-label="刷新白名单"><svg class="icon sm"><use href="#i-refresh"/></svg></button>
       </div>
-      <section id="ddns-card" class="panel grouped">
-       <div class="g-row">
-        <div class="g-lead"><span class="sq sq-teal"><svg class="icon sm"><use href="#i-globe"/></svg></span><div class="g-main"><div class="ddns-title-line"><strong>ddns-go 自动域名解析</strong><span id="ddns-version" class="badge-soft" hidden></span></div><small id="ddns-summary">读取中…</small></div></div>
-        <div class="row-actions">
-         <button id="ddns-refresh" class="ghost-icon" type="button" aria-label="刷新动态域名状态"><svg class="icon sm"><use href="#i-refresh"/></svg></button>
-         <input id="ddns-enabled" class="ios-switch" type="checkbox" aria-label="开启 ddns-go 自动同步">
-        </div>
-       </div>
-       <div id="ddns-status-row" class="g-row stack-sm ddns-status-row" hidden>
-        <div class="ddns-status-info">
-         <div class="ddns-status-title"><span id="ddns-dot" class="dot"></span><strong id="ddns-sync-msg">—</strong></div>
-         <small id="ddns-dns-detail" class="mono-sm">—</small>
-        </div>
-        <div class="ddns-status-actions">
-         <button id="ddns-copy-domain" class="btn-subtle sm" type="button" hidden>复制域名</button>
-         <button id="ddns-sync-btn" class="btn-subtle sm" type="button">立即同步</button>
-        </div>
-       </div>
-       <details id="ddns-details" class="ddns-details" open>
-        <summary id="ddns-details-summary">配置 DNS 服务商、子域名与 API 凭据</summary>
-        <form id="ddns-form" class="ddns-form">
-         <div class="ddns-grid">
-          <label class="mini-field">
-           <span>DNS 服务商</span>
-           <select id="ddns-provider" class="clean-input"></select>
-          </label>
-          <label class="mini-field">
-           <span>绑定子域名（AAAA）</span>
-           <input id="ddns-domain" class="clean-input mono" autocomplete="off" spellcheck="false" maxlength="253" placeholder="例如 ps5.example.com">
-          </label>
-          <label id="ddns-id-wrap" class="mini-field">
-           <span id="ddns-id-label">AccessKey ID</span>
-           <input id="ddns-id" class="clean-input mono" autocomplete="off" spellcheck="false" maxlength="256" placeholder="输入服务商 AccessKey ID">
-          </label>
-          <label class="mini-field">
-           <span id="ddns-secret-label">Secret Access Key</span>
-           <div class="pw-wrap clean-pw">
-            <input id="ddns-secret" class="clean-input mono" type="password" autocomplete="new-password" spellcheck="false" maxlength="512" placeholder="输入密钥或 API Token">
-            <button id="toggle-ddns-secret" class="ghost-icon" type="button" aria-label="显示密钥" aria-pressed="false"><svg class="icon sm"><use href="#i-eye"/></svg></button>
-           </div>
-          </label>
-          <label id="ddns-ext-wrap" class="mini-field" hidden>
-           <span id="ddns-ext-label">扩展参数</span>
-           <input id="ddns-ext" class="clean-input mono" autocomplete="off" spellcheck="false" maxlength="256" placeholder="可选">
-          </label>
-          <label class="mini-field">
-           <span>TTL（秒）</span>
-           <input id="ddns-ttl" class="clean-input" type="number" min="60" max="86400" value="600" inputmode="numeric">
-          </label>
-          <label class="mini-field">
-           <span>自动检查周期（秒）</span>
-           <input id="ddns-interval" class="clean-input" type="number" min="60" max="3600" value="120" inputmode="numeric">
-          </label>
-         </div>
-         <div class="ddns-form-foot">
-          <small class="t3">IPv6 自动读取 sing-box 实际监听地址（免疫代理干扰）· 密钥仅存于本机 0600 配置</small>
-          <button id="ddns-save-btn" class="btn-primary sm" type="submit">保存并应用</button>
-         </div>
-        </form>
-        <div id="ddns-logs-wrap" class="ddns-logs-wrap" hidden>
-         <div class="ddns-logs-head"><span class="t3">最近同步日志</span></div>
-         <pre id="ddns-logs" class="ddns-logs"></pre>
-        </div>
-       </details>
-       <p id="ddns-error" class="feedback error inset" role="alert" hidden></p>
-       <p id="ddns-message" class="feedback ok inset" role="status" aria-live="polite" hidden></p>
-      </section>
-     </div>
-
-     <!-- Pane 4: Bitrate Advisor & Personal Profile -->
-     <div class="settings-pane" data-spane="bitrate" hidden>
-      <div class="spane-head">
-       <h2>串流码率与参数</h2>
-       <p class="t3">基于家里宽带实测上行给出安全码率建议，并记录你在 PXPlay / Chiaki-ng 中的实测档位。</p>
-      </div>
-      <div class="two-col">
-       <section class="panel">
-        <div class="panel-head"><h2>系统建议</h2><span id="recommended-specs" class="badge-soft">—</span></div>
-        <div class="radial-meter-wrap">
-         <svg class="radial-meter" viewBox="0 0 200 116" aria-hidden="true">
-          <defs>
-           <linearGradient id="bitrate-arc-grad" x1="0%" y1="100%" x2="100%" y2="0%">
-            <stop offset="0%" stop-color="#0071e3"/>
-            <stop offset="55%" stop-color="#32ade6"/>
-            <stop offset="100%" stop-color="#34c759"/>
-           </linearGradient>
-          </defs>
-          <path class="radial-track" d="M 22 102 A 78 78 0 0 1 178 102" fill="none" stroke-width="11" stroke-linecap="round"/>
-          <path id="bitrate-arc" class="radial-fill" d="M 22 102 A 78 78 0 0 1 178 102" fill="none" stroke="url(#bitrate-arc-grad)" stroke-width="11" stroke-linecap="round" stroke-dasharray="245" stroke-dashoffset="245"/>
-         </svg>
-         <div class="radial-center">
-          <div class="big-metric"><strong id="recommended-kbps">—</strong><span>kbps</span></div>
-         </div>
-        </div>
-        <p id="recommendation-meta" class="t2">正在读取…</p>
-        <p id="recommendation-reason" class="t3"></p>
-        <div class="row-actions">
-         <button id="copy-recommendation" class="btn-primary sm" type="button" disabled>复制码率</button>
-         <button id="apply-recommendation" class="btn-subtle sm" type="button" disabled>填入表单</button>
-        </div>
-       </section>
-
-       <form id="bitrate-form" class="panel">
-        <div class="panel-head"><h2>记录我的参数</h2><span id="bitrate-saved" class="t3">未保存</span></div>
-        <div class="preset-chips" role="group" aria-label="快捷码率档位">
-         <button class="preset-chip" type="button" data-preset-kbps="10000" data-preset-res="720p" data-preset-fps="60">10M 省流</button>
-         <button class="preset-chip" type="button" data-preset-kbps="15000" data-preset-res="1080p" data-preset-fps="60">15M 均衡</button>
-         <button class="preset-chip" type="button" data-preset-kbps="20000" data-preset-res="1080p" data-preset-fps="60">20M 清晰</button>
-         <button class="preset-chip" type="button" data-preset-kbps="30000" data-preset-res="1080p" data-preset-fps="60">30M 极清</button>
-        </div>
-        <div class="form-grid">
-         <label class="mini-field"><span>码率 (kbps)</span><input id="bitrate" class="clean-input" type="number" min="500" max="100000" step="500" value="18000" inputmode="numeric" required></label>
-         <label class="mini-field"><span>分辨率</span><select id="resolution" class="clean-input"><option>1080p</option><option>720p</option></select></label>
-         <label class="mini-field"><span>帧率</span><select id="fps" class="clean-input"><option value="60">60 FPS</option><option value="30">30 FPS</option></select></label>
-        </div>
-        <label class="mini-field"><span>体验备注</span><textarea id="bitrate-note" class="clean-input" maxlength="300" rows="2" placeholder="可选：记录实际流畅度"></textarea></label>
-        <button class="btn-primary sm full" type="submit">保存记录</button>
-       </form>
-      </div>
-
-      <section class="panel">
-       <div class="panel-head"><h2>历史参数</h2></div>
-       <div id="bitrate-history" class="inset-list"></div>
-      </section>
-     </div>
-
-     <!-- Pane 5: Account Security -->
-     <div class="settings-pane" data-spane="account" hidden>
-      <div class="spane-head">
-       <h2>网页账号与安全</h2>
-       <p class="t3">修改登录凭据后将立即使其他设备的登录会话失效，密码采用 scrypt 强哈希存储。</p>
-      </div>
-      <form id="account-form" class="panel grouped">
-       <div class="g-row stack-sm">
-        <div class="g-lead"><span class="sq sq-blue"><svg class="icon sm"><use href="#i-user"/></svg></span><label class="g-main" for="account-username"><strong>登录账号</strong><small>3–32 位字符</small></label></div>
-        <input id="account-username" class="clean-input fixed" maxlength="32" autocomplete="username" required>
-       </div>
-       <div class="g-row stack-sm">
-        <div class="g-lead"><span class="sq sq-gray"><svg class="icon sm"><use href="#i-lock"/></svg></span><label class="g-main" for="account-current-pw"><strong>当前密码</strong><small>修改前必填验证</small></label></div>
-        <input id="account-current-pw" class="clean-input fixed" type="password" autocomplete="current-password" placeholder="输入当前密码" required>
-       </div>
-       <div class="g-row stack-sm">
-        <div class="g-lead"><span class="sq sq-green"><svg class="icon sm"><use href="#i-lock"/></svg></span><label class="g-main" for="account-new-pw"><strong>新密码</strong><small id="pw-strength-label">留空则保持原密码</small></label></div>
-        <div class="pw-strength-col">
-         <input id="account-new-pw" class="clean-input fixed" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="8–128 位新密码">
-         <div class="gauge pw-gauge"><i id="pw-strength-bar"></i></div>
-        </div>
-       </div>
-       <div class="g-row">
-        <small class="t3">更新后其他设备将自动退出登录。</small>
-        <button class="btn-primary sm" type="submit">保存</button>
-       </div>
-       <p id="account-error" class="feedback error inset" role="alert" hidden></p>
-       <p id="account-message" class="feedback ok inset" role="status" aria-live="polite" hidden></p>
+      <div id="access-devices" class="bento-sublist"></div>
+      <form id="access-add-form" class="bento-add-grid">
+       <input id="access-name" class="clean-input" maxlength="64" placeholder="设备备注" required>
+       <input id="access-ip" class="clean-input mono" autocomplete="off" spellcheck="false" placeholder="公网 IPv6（2001:db8:...）" required>
+       <button class="btn-subtle sm" type="submit">添加</button>
       </form>
      </div>
+     <p id="access-error" class="feedback error" role="alert" hidden></p>
+     <p id="access-message" class="feedback ok" role="status" aria-live="polite" hidden></p>
+    </section>
+   </div>
 
-    </div>
+   <!-- Bento Row 2: Dynamic DNS (ddns-go) + Account Security -->
+   <div class="two-col bento-row">
+    <section id="ddns-card" class="panel bento-card">
+     <div class="bento-head">
+      <div class="g-lead">
+       <span class="sq sq-teal"><svg class="icon sm"><use href="#i-globe"/></svg></span>
+       <div class="g-main"><div class="ddns-title-line"><strong>动态域名（DDNS）</strong><span id="ddns-version" class="badge-soft" hidden></span></div><small id="ddns-summary">读取中…</small></div>
+      </div>
+      <div class="row-actions">
+       <button id="ddns-refresh" class="ghost-icon" type="button" aria-label="刷新动态域名状态"><svg class="icon sm"><use href="#i-refresh"/></svg></button>
+       <input id="ddns-enabled" class="ios-switch" type="checkbox" aria-label="开启 ddns-go 自动同步">
+      </div>
+     </div>
+     <div class="bento-body">
+      <div id="ddns-status-row" class="ddns-bento-status" hidden>
+       <div class="ddns-status-info">
+        <div class="ddns-status-title"><span id="ddns-dot" class="dot"></span><strong id="ddns-sync-msg">—</strong></div>
+        <small id="ddns-dns-detail" class="mono-sm">—</small>
+       </div>
+       <div class="ddns-status-actions">
+        <button id="ddns-copy-domain" class="btn-subtle sm" type="button" hidden>复制域名</button>
+        <button id="ddns-sync-btn" class="btn-subtle sm" type="button">立即同步</button>
+       </div>
+      </div>
+      <details id="ddns-details" class="bento-details">
+       <summary id="ddns-details-summary">配置服务商、子域名与同步日志</summary>
+       <form id="ddns-form" class="bento-ddns-form">
+        <div class="ddns-grid">
+         <label class="mini-field">
+          <span>DNS 服务商</span>
+          <select id="ddns-provider" class="clean-input"></select>
+         </label>
+         <label class="mini-field">
+          <span>绑定子域名（AAAA）</span>
+          <input id="ddns-domain" class="clean-input mono" autocomplete="off" spellcheck="false" maxlength="253" placeholder="例如 ps5.example.com">
+         </label>
+         <label id="ddns-id-wrap" class="mini-field">
+          <span id="ddns-id-label">AccessKey ID</span>
+          <input id="ddns-id" class="clean-input mono" autocomplete="off" spellcheck="false" maxlength="256" placeholder="输入服务商 AccessKey ID">
+         </label>
+         <label class="mini-field">
+          <span id="ddns-secret-label">Secret Access Key</span>
+          <div class="pw-wrap clean-pw">
+           <input id="ddns-secret" class="clean-input mono" type="password" autocomplete="new-password" spellcheck="false" maxlength="512" placeholder="输入密钥或 API Token">
+           <button id="toggle-ddns-secret" class="ghost-icon" type="button" aria-label="显示密钥" aria-pressed="false"><svg class="icon sm"><use href="#i-eye"/></svg></button>
+          </div>
+         </label>
+         <label id="ddns-ext-wrap" class="mini-field" hidden>
+          <span id="ddns-ext-label">扩展参数</span>
+          <input id="ddns-ext" class="clean-input mono" autocomplete="off" spellcheck="false" maxlength="256" placeholder="可选">
+         </label>
+         <label class="mini-field">
+          <span>TTL（秒）</span>
+          <input id="ddns-ttl" class="clean-input" type="number" min="60" max="86400" value="600" inputmode="numeric">
+         </label>
+         <label class="mini-field">
+          <span>检查周期（秒）</span>
+          <input id="ddns-interval" class="clean-input" type="number" min="60" max="3600" value="120" inputmode="numeric">
+         </label>
+        </div>
+        <button id="ddns-save-btn" class="btn-primary sm full" type="submit">保存并应用</button>
+       </form>
+       <div id="ddns-logs-wrap" class="bento-logs-wrap" hidden>
+        <pre id="ddns-logs" class="ddns-logs"></pre>
+       </div>
+      </details>
+     </div>
+     <p id="ddns-error" class="feedback error" role="alert" hidden></p>
+     <p id="ddns-message" class="feedback ok" role="status" aria-live="polite" hidden></p>
+    </section>
+
+    <form id="account-form" class="panel bento-card">
+     <div class="bento-head">
+      <div class="g-lead">
+       <span class="sq sq-green"><svg class="icon sm"><use href="#i-lock"/></svg></span>
+       <div class="g-main"><strong>网页账号与安全</strong><small>修改后其他设备自动退出登录</small></div>
+      </div>
+     </div>
+     <div class="bento-body">
+      <label class="mini-field">
+       <span>登录账号（3–32 位字符）</span>
+       <input id="account-username" class="clean-input" maxlength="32" autocomplete="username" required>
+      </label>
+      <div class="bento-two-fields">
+       <label class="mini-field">
+        <span>当前密码（验证必填）</span>
+        <input id="account-current-pw" class="clean-input" type="password" autocomplete="current-password" placeholder="输入当前密码" required>
+       </label>
+       <label class="mini-field">
+        <span id="pw-strength-label">新密码（留空不改）</span>
+        <input id="account-new-pw" class="clean-input" type="password" autocomplete="new-password" minlength="8" maxlength="128" placeholder="8–128 位新密码">
+       </label>
+      </div>
+      <div class="gauge pw-gauge"><i id="pw-strength-bar"></i></div>
+      <div class="bento-spacer"></div>
+      <button class="btn-primary sm full" type="submit">保存账号安全设置</button>
+     </div>
+     <p id="account-error" class="feedback error" role="alert" hidden></p>
+     <p id="account-message" class="feedback ok" role="status" aria-live="polite" hidden></p>
+    </form>
+   </div>
+
+   <!-- Bento Row 3: Bitrate Advisor + Personal Profile & History -->
+   <div class="two-col bento-row">
+    <section class="panel bento-card">
+     <div class="bento-head">
+      <div class="g-lead">
+       <span class="sq sq-indigo"><svg class="icon sm"><use href="#i-zap"/></svg></span>
+       <div class="g-main"><strong>系统建议码率</strong><small id="recommendation-meta">正在读取…</small></div>
+      </div>
+      <span id="recommended-specs" class="badge-soft">—</span>
+     </div>
+     <div class="radial-meter-wrap">
+      <svg class="radial-meter" viewBox="0 0 200 116" aria-hidden="true">
+       <defs>
+        <linearGradient id="bitrate-arc-grad" x1="0%" y1="100%" x2="100%" y2="0%">
+         <stop offset="0%" stop-color="#0071e3"/>
+         <stop offset="55%" stop-color="#32ade6"/>
+         <stop offset="100%" stop-color="#34c759"/>
+        </linearGradient>
+       </defs>
+       <path class="radial-track" d="M 22 102 A 78 78 0 0 1 178 102" fill="none" stroke-width="11" stroke-linecap="round"/>
+       <path id="bitrate-arc" class="radial-fill" d="M 22 102 A 78 78 0 0 1 178 102" fill="none" stroke="url(#bitrate-arc-grad)" stroke-width="11" stroke-linecap="round" stroke-dasharray="245" stroke-dashoffset="245"/>
+      </svg>
+      <div class="radial-center">
+       <div class="big-metric"><strong id="recommended-kbps">—</strong><span>kbps</span></div>
+      </div>
+     </div>
+     <p id="recommendation-reason" class="t3"></p>
+     <div class="row-actions bento-actions">
+      <button id="copy-recommendation" class="btn-primary sm" type="button" disabled>复制码率</button>
+      <button id="apply-recommendation" class="btn-subtle sm" type="button" disabled>填入右侧表单</button>
+     </div>
+    </section>
+
+    <form id="bitrate-form" class="panel bento-card">
+     <div class="bento-head">
+      <div class="g-lead">
+       <span class="sq sq-gray"><svg class="icon sm"><use href="#i-sliders"/></svg></span>
+       <div class="g-main"><strong>我的串流参数</strong><small id="bitrate-saved">未保存</small></div>
+      </div>
+     </div>
+     <div class="preset-chips" role="group" aria-label="快捷码率档位">
+      <button class="preset-chip" type="button" data-preset-kbps="10000" data-preset-res="720p" data-preset-fps="60">10M 省流</button>
+      <button class="preset-chip" type="button" data-preset-kbps="15000" data-preset-res="1080p" data-preset-fps="60">15M 均衡</button>
+      <button class="preset-chip" type="button" data-preset-kbps="20000" data-preset-res="1080p" data-preset-fps="60">20M 清晰</button>
+      <button class="preset-chip" type="button" data-preset-kbps="30000" data-preset-res="1080p" data-preset-fps="60">30M 极清</button>
+     </div>
+     <div class="form-grid">
+      <label class="mini-field"><span>码率 (kbps)</span><input id="bitrate" class="clean-input" type="number" min="500" max="100000" step="500" value="18000" inputmode="numeric" required></label>
+      <label class="mini-field"><span>分辨率</span><select id="resolution" class="clean-input"><option>1080p</option><option>720p</option></select></label>
+      <label class="mini-field"><span>帧率</span><select id="fps" class="clean-input"><option value="60">60 FPS</option><option value="30">30 FPS</option></select></label>
+     </div>
+     <div class="bento-foot-form">
+      <input id="bitrate-note" class="clean-input" maxlength="300" placeholder="可选备注：记录实际流畅度">
+      <button class="btn-primary sm" type="submit">保存</button>
+     </div>
+     <details class="bento-details">
+      <summary>历史参数记录</summary>
+      <div id="bitrate-history" class="inset-list bento-history"></div>
+     </details>
+    </form>
    </div>
   </section>
 
