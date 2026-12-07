@@ -8,7 +8,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>PS5 Portal</title>
 <link rel="icon" href="/assets/icon.svg">
-<link rel="stylesheet" href="/assets/app.css?v=20261207-apple2"><script src="/assets/app.js?v=20261207-apple2" defer></script>
+<link rel="stylesheet" href="/assets/app.css?v=20261207-apple3"><script src="/assets/app.js?v=20261207-apple3" defer></script>
 </head>
 <body>
 <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -128,44 +128,54 @@
 
   <!-- 2. RECORDS -->
   <section id="records" class="page" hidden>
-   <div class="page-head">
+   <div class="page-head records-head">
     <h1>记录</h1>
-    <div class="seg" role="group" aria-label="统计周期">
-     <button data-period="day" class="active" type="button">日</button>
-     <button data-period="week" type="button">周</button>
-     <button data-period="month" type="button">月</button>
-     <button data-period="year" type="button">年</button>
+    <div class="records-controls">
+     <div class="date-strip">
+      <button id="previous" class="ghost-icon" type="button" aria-label="上一周期">‹</button>
+      <input id="record-date" class="date-input" type="date" aria-label="选择统计日期">
+      <button id="next" class="ghost-icon" type="button" aria-label="下一周期">›</button>
+      <button id="go-today" class="btn-subtle sm" type="button">今天</button>
+     </div>
+     <div class="seg" role="group" aria-label="统计周期">
+      <button data-period="day" class="active" type="button">日</button>
+      <button data-period="week" type="button">周</button>
+      <button data-period="month" type="button">月</button>
+      <button data-period="year" type="button">年</button>
+     </div>
     </div>
-   </div>
-
-   <div class="date-strip">
-    <button id="previous" class="btn-subtle sm" type="button" aria-label="上一周期">‹</button>
-    <input id="record-date" class="date-input" type="date" aria-label="选择统计日期">
-    <button id="next" class="btn-subtle sm" type="button" aria-label="下一周期">›</button>
-    <button id="go-today" class="btn-subtle sm" type="button">今天</button>
    </div>
 
    <section class="panel stat-strip">
     <div class="stat-cell"><span class="stat-label" id="period-label">周期时长</span><strong id="period-time" class="stat-val">—</strong><small id="period-meta">—</small></div>
     <div class="stat-cell"><span class="stat-label">下行流量</span><strong id="period-sent" class="stat-val">—</strong><small>Mac → 远端</small></div>
     <div class="stat-cell"><span class="stat-label">上行流量</span><strong id="period-received" class="stat-val">—</strong><small>远端 → Mac</small></div>
-    <div class="stat-cell"><span class="stat-label">连接段数</span><strong id="session-count" class="stat-val">—</strong><small>近 400 天</small></div>
+    <div class="stat-cell"><span class="stat-label">游玩场次</span><strong id="session-count" class="stat-val">—</strong><small id="session-sub">自动合并短重连</small></div>
    </section>
 
    <section id="daily-play-card" class="panel">
-    <div class="panel-head"><h2 id="daily-play-title">当日游玩时段</h2><span id="daily-play-count" class="t3">—</span></div>
+    <div class="panel-head"><h2 id="daily-play-title">当日游玩场次</h2><span id="daily-play-count" class="t3">—</span></div>
     <div id="day-schedule"></div>
    </section>
 
    <section class="panel">
-    <div class="panel-head"><h2>时长分布</h2><span class="t3">点柱状图查看明细</span></div>
-    <div id="record-chart" class="bars tall" aria-label="所选周期连接时长"></div>
+    <div class="panel-head"><h2>时长分布</h2><span class="t3">点柱状图钻取明细</span></div>
+    <div id="record-chart" class="bars" aria-label="所选周期连接时长"></div>
    </section>
 
-   <section class="panel">
-    <div class="panel-head"><h2>连接明细</h2><span id="coverage-note" class="t3"></span></div>
-    <div id="sessions" class="inset-list"></div>
-   </section>
+   <details id="raw-sessions-box" class="panel raw-details">
+    <summary class="raw-summary">
+     <div class="row-actions"><h2>原始连接明细</h2><span id="raw-sessions-badge" class="t3">0 段</span></div>
+     <span class="t3 raw-hint">展开查看 <svg class="icon xs"><use href="#i-chevron"/></svg></span>
+    </summary>
+    <div class="raw-body">
+     <div class="raw-toolbar">
+      <span id="coverage-note" class="t3"></span>
+      <label class="raw-filter"><input id="hide-short-sessions" type="checkbox" checked><span>隐藏 &lt; 2 分钟短连</span></label>
+     </div>
+     <div id="sessions" class="raw-grid"></div>
+    </div>
+   </details>
   </section>
 
   <!-- 3. NETWORK -->

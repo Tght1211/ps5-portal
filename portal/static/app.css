@@ -403,7 +403,8 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
 }
 
-.date-strip { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.records-controls { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+.date-strip { display: inline-flex; align-items: center; gap: 4px; }
 .date-input {
   min-height: 34px;
   padding: 4px 12px;
@@ -413,6 +414,73 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
   color: var(--t1);
   font-size: 13px;
 }
+
+/* Merged Play Session Cards (Apple Screen Time compact grid) */
+.session-pills {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+.session-pill {
+  padding: 13px 15px;
+  border-radius: 14px;
+  background: #0a0a0c;
+  border: 1px solid var(--line);
+  display: grid;
+  gap: 6px;
+}
+.session-pill-top { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.session-pill-time { font: 500 13.5px/1.3 var(--mono); color: var(--t1); }
+.session-pill-dur { font: 600 13px/1.3 var(--font); color: var(--t1); white-space: nowrap; }
+.session-pill-dur.live { color: var(--green); }
+.session-pill-bar { height: 3px; border-radius: 99px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.session-pill-bar > i { display: block; height: 100%; border-radius: 99px; background: rgba(255, 255, 255, 0.72); }
+.session-pill-bar > i.live { background: var(--green); }
+.session-pill-meta { font-size: 11.5px; color: var(--t3); }
+
+/* Collapsible Raw Sessions */
+.raw-details { padding: 0; gap: 0; overflow: hidden; }
+.raw-summary {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 18px 24px;
+  cursor: pointer;
+  user-select: none;
+}
+.raw-summary::-webkit-details-marker { display: none; }
+.raw-summary:hover { background: rgba(255, 255, 255, 0.02); }
+.raw-hint { display: inline-flex; align-items: center; gap: 4px; }
+.raw-details[open] .raw-hint .icon { transform: rotate(90deg); }
+.raw-hint .icon { transition: transform 0.18s var(--ease); }
+.raw-body { border-top: 1px solid var(--line); padding: 14px 24px 20px; display: grid; gap: 12px; }
+.raw-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.raw-filter { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--t2); cursor: pointer; }
+.raw-filter input { width: 15px; height: 15px; accent-color: #ffffff; margin: 0; }
+.raw-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+.raw-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #0a0a0c;
+  border: 1px solid var(--line);
+  min-width: 0;
+}
+.raw-item > div { min-width: 0; }
+.raw-item strong { display: block; font: 500 12.5px/1.35 var(--mono); color: var(--t1); }
+.raw-item small { display: block; font: 10.5px/1.35 var(--mono); color: var(--t3); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.raw-item span { font-size: 12px; color: var(--t2); white-space: nowrap; }
 
 /* Charts & Timelines — Crisp monochrome bars */
 .bars {
@@ -641,6 +709,10 @@ textarea.clean-input { min-height: 68px; resize: vertical; line-height: 1.5; }
   .event-row { grid-template-columns: 1fr; gap: 2px; }
   .date-strip { width: 100%; }
   .date-input { flex: 1; }
+  .records-controls { width: 100%; justify-content: space-between; }
+  .session-pills, .raw-grid { grid-template-columns: 1fr; }
+  .raw-summary { padding: 16px 18px; }
+  .raw-body { padding: 12px 18px 16px; }
 
   /* Floating iOS Glass Pill Dock */
   .mobile-dock {

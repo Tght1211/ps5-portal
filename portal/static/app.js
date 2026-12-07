@@ -13,6 +13,7 @@ let testController = null;
 let browserSpeedMode = 'internet';
 let eventsCache = [];
 let eventFilter = 'all';
+let latestRecordData = null;
 let homeAt = 0;
 let chartRequest = 0;
 let toastTimer;
@@ -320,6 +321,31 @@ function timeOfDay(value, date, end = false) {
   }).format(new Date(value * 1000));
 }
 
+/* Merge fragmented short reconnects (gap <= 15m) into clean human play sessions */
+function mergePlayPeriods(periods, gapSec = 900) {
+  if (!periods || !periods.length) return [];
+  const sorted = [...periods].sort((a, b) => a.start - b.start);
+  const merged = [];
+  for (const row of sorted) {
+    const prev = merged[merged.length - 1];
+    if (prev && row.start - prev.end <= gapSec) {
+      prev.end = Math.max(prev.end, row.end);
+      prev.seconds += row.seconds || 0;
+      prev.ongoing = prev.ongoing || !!row.ongoing;
+      prev.count += 1;
+    } else {
+      merged.push({
+        start: row.start,
+        end: row.end,
+        seconds: row.seconds || 0,
+        ongoing: !!row.ongoing,
+        count: 1,
+      });
+    }
+  }
+  return merged;
+}
+
 function renderSchedule(id, data, compact) {
   const root = $(id);
   root.replaceChildren();
@@ -329,7 +355,7 @@ function renderSchedule(id, data, compact) {
     empty.className = 'empty-text';
     empty.textContent = data.seconds == null ? '这一天尚未记录' : '今日暂无远程游玩记录';
     root.append(empty);
-    return;
+    return 0;
   }
   const start = new Date(data.start + 'T00:00:00+08:00').getTime() / 1000;
   const wrap = document.createElement('div');
@@ -341,7 +367,7 @@ function renderSchedule(id, data, compact) {
     mark.type = 'button';
     mark.className = 'day-period' + (row.ongoing ? ' ongoing' : '');
     mark.style.left = `${Math.max(0, (row.start - start) / 864)}%`;
-    mark.style.width = `${Math.min(100, Math.max(0.6, (row.end - row.start) / 864))}%`;
+    mark.style.width = `${Math.min(100, Math.max(0.7, (row.end - row.start) / 864))}%`;
     mark.title = `${timeOfDay(row.start, data.start)} — ${timeOfDay(row.end, data.start, true)} · ${duration(row.seconds)}`;
     mark.onclick = () => toast(mark.title);
     track.append(mark);
@@ -356,22 +382,73 @@ function renderSchedule(id, data, compact) {
   wrap.append(track, ticks);
   root.append(wrap);
 
-  const list = document.createElement('div');
-  list.className = 'inset-list';
-  (compact ? periods.slice(-4) : periods).forEach(row => {
+  const grouped = mergePlayPeriods(periods);
+  const maxDur = Math.max(60, ...grouped.map(g => g.seconds));
+  const pills = document.createElement('div');
+  pills.className = 'session-pills';
+  (compact ? grouped.slice(-4) : grouped).forEach(g => {
+    const card = document.createElement('div');
+    card.className = 'session-pill';
+    const top = document.createElement('div');
+    top.className = 'session-pill-top';
+    const tm = document.createElement('span');
+    tm.className = 'session-pill-time';
+    tm.textContent = `${timeOfDay(g.start, data.start)} — ${g.ongoing ? '进行中' : timeOfDay(g.end, data.start, true)}`;
+    const dur = document.createElement('span');
+    dur.className = 'session-pill-dur' + (g.ongoing ? ' live' : '');
+    dur.textContent = duration(g.seconds);
+    top.append(tm, dur);
+
+    const bar = document.createElement('div');
+    bar.className = 'session-pill-bar';
+    const fill = document.createElement('i');
+    if (g.ongoing) fill.className = 'live';
+    fill.style.width = `${Math.max(8, Math.round((g.seconds / maxDur) * 100))}%`;
+    bar.append(fill);
+
+    const meta = document.createElement('span');
+    meta.className = 'session-pill-meta';
+    meta.textContent = g.ongoing
+      ? (g.count > 1 ? `正在游玩 · 含 ${g.count} 次续连` : '正在游玩')
+      : (g.count > 1 ? `已合并 ${g.count} 次短重连` : '单次连续游玩');
+
+    card.append(top, bar, meta);
+    pills.append(card);
+  });
+  root.append(pills);
+  return grouped.length;
+}
+
+function renderRawSessions(d) {
+  const root = $('sessions');
+  root.replaceChildren();
+  const hideShort = $('hide-short-sessions')?.checked;
+  const all = d.sessions || [];
+  const rows = hideShort ? all.filter(r => (r.seconds || 0) >= 120 || r.ongoing) : all;
+  text('raw-sessions-badge', hideShort && rows.length !== all.length ? `显示 ${rows.length} / 共 ${all.length} 段` : `共 ${all.length} 段`);
+  if (!rows.length) {
+    const empty = document.createElement('p');
+    empty.className = 'empty-text';
+    empty.textContent = all.length ? '均为不足 2 分钟的短连接，取消勾选上方过滤可查看全部' : '该时段无连接记录';
+    root.append(empty);
+    return;
+  }
+  rows.slice(0, 60).forEach(row => {
     const item = document.createElement('div');
-    item.className = 'list-row';
+    item.className = 'raw-item';
     const left = document.createElement('div');
     const rng = document.createElement('strong');
-    rng.textContent = `${timeOfDay(row.start, data.start)} — ${row.ongoing ? '进行中' : timeOfDay(row.end, data.start, true)}`;
-    left.append(rng);
+    rng.textContent = period === 'day'
+      ? `${timeOfDay(row.start, d.start)} — ${timeOfDay(row.end, d.start, true)}`
+      : `${when(row.start)} — ${when(row.end)}`;
+    const ip = document.createElement('small');
+    ip.textContent = row.address;
+    left.append(rng, ip);
     const dur = document.createElement('span');
-    dur.className = 'list-right';
     dur.textContent = duration(row.seconds);
     item.append(left, dur);
-    list.append(item);
+    root.append(item);
   });
-  root.append(list);
 }
 
 async function loadHome() {
@@ -398,47 +475,27 @@ async function loadRecords() {
   const serial = ++chartRequest;
   const d = await api(`/stats?kind=${period}&date=${anchor}`);
   if (serial !== chartRequest) return;
+  latestRecordData = d;
   text('period-label', d.start === d.end ? d.start : `${d.start} — ${d.end}`);
   text('period-time', duration(d.seconds));
-  text('period-meta', `${d.sessionCount} 段连接`);
+  text('period-meta', `${d.sessionCount} 次原始连接`);
   text('period-sent', bytes(d.sentBytes));
   text('period-received', bytes(d.receivedBytes));
-  text('session-count', `${d.sessionCount}`);
   drawChart('record-chart', d.bars, period, true);
   $('next').disabled = d.end >= today();
   $('daily-play-card').hidden = period !== 'day';
   if (period === 'day') {
-    text('daily-play-title', d.start === today() ? '今日游玩时段' : `${d.start}`);
-    text('daily-play-count', `${(d.playPeriods || []).length} 段`);
-    renderSchedule('day-schedule', d, false);
-  }
-  const root = $('sessions');
-  root.replaceChildren();
-  if (!d.sessions.length) {
-    const empty = document.createElement('p');
-    empty.className = 'empty-text';
-    empty.textContent = d.seconds == null ? '该时段尚未记录' : '该时段无连接记录';
-    root.append(empty);
+    text('daily-play-title', d.start === today() ? '今日游玩场次' : `${d.start} 游玩场次`);
+    const mergedCount = renderSchedule('day-schedule', d, false);
+    text('daily-play-count', mergedCount ? `合并为 ${mergedCount} 场（原 ${(d.playPeriods || []).length} 段）` : '0 场');
+    text('session-count', `${mergedCount} 场`);
+    text('session-sub', `原 ${d.sessionCount} 次连接已智能归并`);
   } else {
-    d.sessions.slice(0, 60).forEach(row => {
-      const item = document.createElement('div');
-      item.className = 'list-row';
-      const left = document.createElement('div');
-      const rng = document.createElement('strong');
-      rng.textContent = period === 'day'
-        ? `${timeOfDay(row.start, d.start)} — ${timeOfDay(row.end, d.start, true)}`
-        : `${when(row.start)} — ${when(row.end)}`;
-      const ip = document.createElement('small');
-      ip.textContent = row.address;
-      left.append(rng, ip);
-      const dur = document.createElement('span');
-      dur.className = 'list-right';
-      dur.textContent = duration(row.seconds);
-      item.append(left, dur);
-      root.append(item);
-    });
+    text('session-count', `${d.sessionCount} 段`);
+    text('session-sub', '保留最近 400 天');
   }
-  text('coverage-note', d.coverageStartedAt ? `始于 ${when(d.coverageStartedAt, true)}` : '');
+  renderRawSessions(d);
+  text('coverage-note', d.coverageStartedAt ? `记录始于 ${when(d.coverageStartedAt, true)} · 保留近 400 天` : '');
 }
 
 function movePeriod(step) {
@@ -999,6 +1056,7 @@ function openToday() {
 }
 $('go-today').onclick = openToday;
 $('open-today').onclick = openToday;
+$('hide-short-sessions').onchange = () => { if (latestRecordData) renderRawSessions(latestRecordData); };
 
 $('home-test').onclick = async () => {
   try {
