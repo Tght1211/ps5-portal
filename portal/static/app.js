@@ -371,8 +371,27 @@ function setGauge(id, pct, tone) {
 function drawChart(id, bars, kind, interactive) {
   const root = $(id);
   root.replaceChildren();
-  root.classList.toggle('dense', bars.length > 12);
-  const max = Math.max(1800, ...bars.map(x => x.seconds || 0));
+  const maxRaw = Math.max(...bars.map(x => x.seconds || 0), 0);
+  const maxHours = Math.max(1, Math.ceil((maxRaw / 3600) * 1.15));
+  const maxSec = maxHours * 3600;
+
+  const grid = document.createElement('div');
+  grid.className = 'bars-grid';
+  [maxHours, maxHours / 2, 0].forEach(val => {
+    const line = document.createElement('div');
+    line.className = 'bars-grid-line';
+    const lbl = document.createElement('span');
+    lbl.textContent = val === 0 ? '0h' : (Number.isInteger(val) ? `${val}h` : `${val.toFixed(1)}h`);
+    line.append(lbl);
+    grid.append(line);
+  });
+
+  const barRow = document.createElement('div');
+  barRow.className = 'bars' + (bars.length > 12 ? ' dense' : '');
+  const lblRow = document.createElement('div');
+  lblRow.className = 'bars-labels';
+  const todayStr = today();
+
   bars.forEach((bar, index) => {
     const col = document.createElement('div');
     col.className = 'bar-col';
@@ -385,8 +404,8 @@ function drawChart(id, bars, kind, interactive) {
     fill.type = 'button';
     fill.className = 'bar-fill';
     if (!bar.seconds) fill.classList.add('empty');
-    if (bar.key.startsWith(today())) fill.classList.add('current');
-    fill.style.height = bar.seconds ? `${Math.max(10, Math.round((bar.seconds / max) * 100))}%` : '0%';
+    if (bar.key.startsWith(todayStr)) fill.classList.add('current');
+    fill.style.height = bar.seconds ? `${Math.max(10, Math.round((bar.seconds / maxSec) * 100))}%` : '4px';
     fill.style.animationDelay = `${Math.min(index, 14) * 32}ms`;
     fill.title = `${bar.label} · ${duration(bar.seconds)}`;
     fill.onclick = () => {
@@ -400,12 +419,36 @@ function drawChart(id, bars, kind, interactive) {
       }
     };
     rail.append(fill);
+    col.append(val, rail);
+    barRow.append(col);
+
     const lbl = document.createElement('span');
-    lbl.className = 'bar-lbl';
+    lbl.className = 'bar-lbl' + (bar.key.startsWith(todayStr) ? ' today' : '');
     lbl.textContent = bars.length > 12 ? (index % Math.ceil(bars.length / 7) === 0 ? bar.label : '') : bar.label;
-    col.append(val, rail, lbl);
-    root.append(col);
+    lblRow.append(lbl);
   });
+
+  grid.append(barRow);
+  root.append(grid, lblRow);
+
+  if (id === 'home-chart') {
+    const sumEl = $('home-week-summary');
+    if (sumEl) {
+      const activeBars = bars.filter(x => (x.seconds || 0) > 0);
+      const totalSec = activeBars.reduce((s, x) => s + (x.seconds || 0), 0);
+      const peak = activeBars.reduce((best, x) => (!best || x.seconds > best.seconds ? x : best), null);
+      if (peak) {
+        sumEl.replaceChildren();
+        const left = document.createElement('span');
+        left.textContent = `活跃 ${activeBars.length} 天 · 日均 ${duration(Math.round(totalSec / Math.max(1, activeBars.length)))}`;
+        const right = document.createElement('span');
+        right.textContent = `峰值 ${peak.label} (${shortTime(peak.seconds)})`;
+        sumEl.append(left, right);
+      } else {
+        sumEl.textContent = '本周暂未产生远程游玩时长';
+      }
+    }
+  }
 }
 
 function timeOfDay(value, date, end = false) {
@@ -448,14 +491,10 @@ function renderSchedule(id, data, compact) {
   const root = $(id);
   root.replaceChildren();
   const periods = data.playPeriods || [];
-  if (!periods.length) {
-    const empty = document.createElement('p');
-    empty.className = 'empty-text';
-    empty.textContent = data.seconds == null ? '这一天尚未记录' : '今日暂无远程游玩记录';
-    root.append(empty);
-    return 0;
-  }
   const start = new Date(data.start + 'T00:00:00+08:00').getTime() / 1000;
+  const nowSec = Date.now() / 1000;
+  const isToday = data.start === today();
+
   const wrap = document.createElement('div');
   wrap.className = 'day-timeline';
   const track = document.createElement('div');
@@ -470,6 +509,13 @@ function renderSchedule(id, data, compact) {
     mark.onclick = () => toast(mark.title);
     track.append(mark);
   });
+  if (isToday && nowSec >= start && nowSec <= start + 86400) {
+    const needle = document.createElement('span');
+    needle.className = 'day-now-needle';
+    needle.style.left = `${((nowSec - start) / 864).toFixed(2)}%`;
+    needle.title = `当前时间 ${timeOfDay(nowSec, data.start)}`;
+    track.append(needle);
+  }
   const ticks = document.createElement('div');
   ticks.className = 'day-ticks';
   ['00:00', '06:00', '12:00', '18:00', '24:00'].forEach(t => {
@@ -478,6 +524,37 @@ function renderSchedule(id, data, compact) {
     ticks.append(s);
   });
   wrap.append(track, ticks);
+
+  if (!periods.length) {
+    const card = document.createElement('div');
+    card.className = 'empty-card';
+    const ico = document.createElement('span');
+    ico.className = 'empty-card-ico';
+    ico.innerHTML = '<svg class="icon"><use href="#i-game"/></svg>';
+    const title = document.createElement('strong');
+    title.textContent = data.seconds == null ? '这一天尚未记录' : (isToday ? '今日暂未开始远程游玩' : '当日无远程游玩记录');
+    const sub = document.createElement('small');
+    sub.textContent = isToday ? '随时可在 PXPlay / Chiaki-ng 中唤醒待机 PS5 开玩' : '可切换其他日期查看历史场次';
+    card.append(ico, title, sub);
+    if (compact && isToday) {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'btn-subtle sm';
+      btn.textContent = '查看昨日记录';
+      btn.onclick = () => {
+        const y = new Date(Date.now() - 86400000);
+        anchor = new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Shanghai' }).format(y);
+        period = 'day';
+        $('record-date').value = anchor;
+        document.querySelectorAll('[data-period]').forEach(x => x.classList.toggle('active', x.dataset.period === 'day'));
+        switchTab('records');
+      };
+      card.append(btn);
+    }
+    wrap.append(card);
+    root.append(wrap);
+    return 0;
+  }
   root.append(wrap);
 
   const grouped = mergePlayPeriods(periods);
