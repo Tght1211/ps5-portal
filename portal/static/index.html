@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>PS5 Portal</title>
 <link rel="icon" href="/assets/icon.svg">
-<link rel="stylesheet" href="/assets/app.css?v=20261208-apple12">
-<script src="/assets/app.js?v=20261208-apple12" defer></script>
+<link rel="stylesheet" href="/assets/app.css?v=20261208-apple13">
+<script src="/assets/app.js?v=20261208-apple13" defer></script>
 </head>
 <body>
 <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -550,7 +550,7 @@
       <span id="recommended-specs" class="badge-soft">—</span>
      </div>
      <div class="radial-meter-wrap">
-      <svg class="radial-meter" viewBox="0 0 200 116" aria-hidden="true">
+      <svg class="radial-meter" viewBox="0 0 240 132" aria-hidden="true">
        <defs>
         <linearGradient id="bitrate-arc-grad" x1="0%" y1="100%" x2="100%" y2="0%">
          <stop offset="0%" stop-color="#0071e3"/>
@@ -558,15 +558,18 @@
          <stop offset="100%" stop-color="#34c759"/>
         </linearGradient>
        </defs>
-       <path class="radial-track" d="M 22 102 A 78 78 0 0 1 178 102" fill="none" stroke-width="11" stroke-linecap="round"/>
-       <path id="bitrate-arc" class="radial-fill" d="M 22 102 A 78 78 0 0 1 178 102" fill="none" stroke="url(#bitrate-arc-grad)" stroke-width="11" stroke-linecap="round" stroke-dasharray="245" stroke-dashoffset="245"/>
+       <path class="radial-track" d="M 26 112 A 94 94 0 0 1 214 112" fill="none" stroke-width="10" stroke-linecap="round"/>
+       <path id="bitrate-arc" class="radial-fill" d="M 26 112 A 94 94 0 0 1 214 112" fill="none" stroke="url(#bitrate-arc-grad)" stroke-width="10" stroke-linecap="round" stroke-dasharray="295" stroke-dashoffset="295"/>
+       <text x="26" y="129" text-anchor="middle" class="radial-tick">0</text>
+       <text x="214" y="129" text-anchor="middle" class="radial-tick">30M</text>
       </svg>
       <div class="radial-center">
-       <div class="big-metric"><strong id="recommended-kbps">—</strong><span>kbps</span></div>
+       <strong id="recommended-kbps">—</strong>
+       <span>KBPS · 建议码率</span>
       </div>
      </div>
      <p id="recommendation-reason" class="t3"></p>
-     <div class="row-actions bento-actions">
+     <div class="bento-actions-pair">
       <button id="copy-recommendation" class="btn-primary sm" type="button" disabled>复制码率</button>
       <button id="apply-recommendation" class="btn-subtle sm" type="button" disabled>填入右侧表单</button>
      </div>

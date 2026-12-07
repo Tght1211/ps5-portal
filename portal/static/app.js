@@ -325,7 +325,7 @@ function renderDashboard(d) {
   const arc = $('bitrate-arc');
   if (arc) {
     const ratio = advice.bitrateKbps ? Math.max(0.08, Math.min(1, advice.bitrateKbps / 30000)) : 0;
-    arc.style.strokeDashoffset = String(Math.round(245 * (1 - ratio)));
+    arc.style.strokeDashoffset = String(Math.round(295 * (1 - ratio)));
   }
   text('recommended-specs', advice.resolution && advice.fps ? `${advice.resolution} · ${advice.fps} FPS` : '—');
   text('recommendation-meta', advice.bitrateKbps ? (advice.provisional ? '参考起点' : `基于家中实测上行 · 置信度${advice.confidence === 'medium' ? '中' : '低'}`) : '等待测速');

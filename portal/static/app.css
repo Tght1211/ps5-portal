@@ -1388,9 +1388,9 @@ textarea.clean-input { min-height: 68px; resize: vertical; line-height: 1.5; }
 /* Apple Watch / Fitness Gradient Radial Bitrate Meter */
 .radial-meter-wrap {
   position: relative;
-  width: 210px;
-  height: 118px;
-  margin: 4px auto 2px;
+  width: 244px;
+  height: 134px;
+  margin: 4px auto 0;
   display: grid;
   place-items: end center;
 }
@@ -1406,9 +1406,35 @@ textarea.clean-input { min-height: 68px; resize: vertical; line-height: 1.5; }
   transition: stroke-dashoffset 0.9s var(--spring);
   filter: drop-shadow(0 3px 8px rgba(0, 113, 227, 0.25));
 }
-.radial-center { position: relative; z-index: 1; padding-bottom: 6px; }
-.radial-center .big-metric { justify-content: center; }
-.radial-center .big-metric strong { font-size: 32px; }
+.radial-tick {
+  fill: var(--t3);
+  font: 500 10px/1 var(--mono);
+}
+.radial-center {
+  position: relative;
+  z-index: 1;
+  padding-bottom: 18px;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+}
+.radial-center strong {
+  font: 700 30px/1 var(--font);
+  letter-spacing: -0.03em;
+  font-variant-numeric: tabular-nums;
+  color: var(--t1);
+}
+.radial-center span {
+  font: 600 10.5px/1 var(--mono);
+  letter-spacing: 0.04em;
+  color: var(--t3);
+}
+.bento-actions-pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: auto;
+}
 
 /* Stream Doctor Live Scanning Radar & Gauge Shimmer */
 .radar-ico { position: relative; }
