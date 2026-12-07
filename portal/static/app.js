@@ -274,6 +274,31 @@ function renderDashboard(d) {
   if (d.bitrate) text('bitrate-saved', when(d.bitrate.savedAt));
 }
 
+/* Theme management: Apple Pure Light (default) / Luminous Titanium Dark */
+function applyTheme(mode) {
+  const theme = mode === 'dark' ? 'dark' : 'light';
+  document.documentElement.setAttribute('data-theme', theme);
+  localStorage.setItem('ps5.theme', theme);
+  const meta = document.querySelector('meta[name="theme-color"]');
+  if (meta) meta.setAttribute('content', theme === 'dark' ? '#121316' : '#f5f5f7');
+  const iconHref = theme === 'dark' ? '#i-sun' : '#i-moon';
+  ['theme-toggle', 'theme-toggle-login'].forEach(id => {
+    const btn = $(id);
+    if (btn) btn.querySelector('use').setAttribute('href', iconHref);
+  });
+}
+function toggleTheme() {
+  applyTheme(document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark');
+}
+applyTheme(localStorage.getItem('ps5.theme') || 'light');
+
+function setGauge(id, pct, tone) {
+  const el = $(id);
+  if (!el) return;
+  el.style.width = `${Math.max(0, Math.min(100, pct))}%`;
+  el.className = tone || '';
+}
+
 function drawChart(id, bars, kind, interactive) {
   const root = $(id);
   root.replaceChildren();
@@ -284,13 +309,15 @@ function drawChart(id, bars, kind, interactive) {
     col.className = 'bar-col';
     const val = document.createElement('span');
     val.className = 'bar-val';
-    val.textContent = shortTime(bar.seconds);
+    val.textContent = bar.seconds ? shortTime(bar.seconds) : '';
+    const rail = document.createElement('div');
+    rail.className = 'bar-rail';
     const fill = document.createElement('button');
     fill.type = 'button';
     fill.className = 'bar-fill';
     if (!bar.seconds) fill.classList.add('empty');
     if (bar.key.startsWith(today())) fill.classList.add('current');
-    fill.style.height = `${Math.max(bar.seconds ? 5 : 2, ((bar.seconds || 0) / max) * 80)}%`;
+    fill.style.height = bar.seconds ? `${Math.max(10, Math.round((bar.seconds / max) * 100))}%` : '0%';
     fill.title = `${bar.label} · ${duration(bar.seconds)}`;
     fill.onclick = () => {
       if (interactive && bar.seconds != null && kind !== 'day') {
@@ -302,10 +329,11 @@ function drawChart(id, bars, kind, interactive) {
         toast(fill.title);
       }
     };
+    rail.append(fill);
     const lbl = document.createElement('span');
     lbl.className = 'bar-lbl';
     lbl.textContent = bars.length > 12 ? (index % Math.ceil(bars.length / 7) === 0 ? bar.label : '') : bar.label;
-    col.append(val, fill, lbl);
+    col.append(val, rail, lbl);
     root.append(col);
   });
 }
@@ -597,12 +625,15 @@ function renderDoctor(payload) {
   if (ps5) {
     const good = ps5.loss_pct === 0 && ps5.p95_ms < 15;
     const bad = ps5.loss_pct >= 2 || ps5.p95_ms >= 50;
+    const tone = good ? 'good' : bad ? 'bad' : 'warn';
     allGood = allGood && good;
-    setValTone('doctor-ps5', good ? 'good' : bad ? 'bad' : 'warn');
+    setValTone('doctor-ps5', tone);
+    setGauge('gauge-ps5', good ? Math.max(75, 100 - ps5.avg_ms * 2) : bad ? 25 : 55, tone);
     text('doctor-ps5', `${ps5.avg_ms} ms`);
     text('doctor-ps5-detail', `${r.ps5Target || 'PS5'} · 丢包 ${ps5.loss_pct}% · P95 ${ps5.p95_ms}ms`);
   } else {
     setValTone('doctor-ps5', 'warn');
+    setGauge('gauge-ps5', 15, 'warn');
     allGood = false;
     text('doctor-ps5', '未测得');
     text('doctor-ps5-detail', r.ps5Target ? `${r.ps5Target} 未响应` : '未配置目标');
@@ -610,30 +641,39 @@ function renderDoctor(payload) {
 
   if (gw) {
     const good = gw.loss_pct === 0 && gw.p95_ms < 20;
+    const tone = good ? 'good' : 'warn';
     allGood = allGood && good;
-    setValTone('doctor-gw', good ? 'good' : 'warn');
+    setValTone('doctor-gw', tone);
+    setGauge('gauge-gw', good ? Math.max(70, 100 - gw.avg_ms * 2) : 45, tone);
     text('doctor-gw', `${gw.avg_ms} ms`);
     text('doctor-gw-detail', `丢包 ${gw.loss_pct}% · P95 ${gw.p95_ms}ms`);
   }
 
   if (wifi.connected) {
     const good = wifi.band === '5GHz' && (wifi.rssi_dbm ?? -99) >= -68;
-    setValTone('doctor-wifi', good ? 'good' : 'warn');
+    const tone = good ? 'good' : 'warn';
+    setValTone('doctor-wifi', tone);
+    const sigPct = Math.max(20, Math.min(100, ((wifi.rssi_dbm ?? -80) + 95) * 2));
+    setGauge('gauge-wifi', sigPct, tone);
     text('doctor-wifi', `${wifi.band || ''} CH ${wifi.channel || '-'}`);
     text('doctor-wifi-detail', `${wifi.rssi_dbm ?? '-'} dBm · SNR ${wifi.snr_db ?? '-'} dB`);
   } else {
     setValTone('doctor-wifi', 'good');
+    setGauge('gauge-wifi', 100, 'good');
     text('doctor-wifi', '有线');
     text('doctor-wifi-detail', '非无线连接');
   }
 
   if (v6First) {
     const good = v6First.loss_pct === 0 && v6First.avg_ms < 40;
-    setValTone('doctor-v6', good ? 'good' : 'warn');
+    const tone = good ? 'good' : 'warn';
+    setValTone('doctor-v6', tone);
+    setGauge('gauge-v6', good ? Math.max(65, 100 - v6First.avg_ms) : 40, tone);
     text('doctor-v6', `${v6First.avg_ms} ms`);
     text('doctor-v6-detail', `阿里 DNSv6 · 丢包 ${v6First.loss_pct}%`);
   } else {
     setValTone('doctor-v6', 'warn');
+    setGauge('gauge-v6', 15, 'warn');
     text('doctor-v6', '—');
     text('doctor-v6-detail', '基准不可用');
   }
@@ -800,7 +840,7 @@ function renderConsoleDevices() {
     info.append(nm, meta);
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = (selected ? 'btn-white' : 'btn-subtle') + ' sm';
+    btn.className = (selected ? 'btn-primary' : 'btn-subtle') + ' sm';
     btn.textContent = selected ? '已选' : '选择';
     btn.onclick = () => {
       consoleUI.hostId = dev.hostId;
@@ -823,7 +863,7 @@ function showConsoleScan(data) {
   consoleButtons();
   text(
     'console-search-state',
-    data.running ? '正在扫描两个网段…' : data.error || (!data.finishedAt ? '搜索 192.168.12.x 与 192.168.2.x' : consoleUI.devices.length ? `找到 ${consoleUI.devices.length} 台 PS5 · ${when(data.finishedAt)}` : '未找到在线或联网待机的 PS5')
+    data.running ? '正在扫描局域网网段…' : data.error || (!data.finishedAt ? '自动扫描本机已配置局域网网段' : consoleUI.devices.length ? `找到 ${consoleUI.devices.length} 台 PS5 · ${when(data.finishedAt)}` : '未找到在线或联网待机的 PS5')
   );
   clearTimeout(consoleUI.scanTimer);
   if (data.running && auth) consoleUI.scanTimer = setTimeout(resumeConsoleSearch, 1200);
@@ -999,6 +1039,8 @@ function setPasswordVisible(visible) {
 }
 
 /* Bindings */
+$('theme-toggle').onclick = toggleTheme;
+$('theme-toggle-login').onclick = toggleTheme;
 $('toggle-password').onclick = () => setPasswordVisible($('password').type === 'password');
 
 $('login-form').onsubmit = async e => {
