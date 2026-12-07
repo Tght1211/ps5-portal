@@ -34,8 +34,28 @@ def parse_reply(data, address):
             "state": "待机" if lines[0].startswith("HTTP/1.1 620 ") else "已开机"}
 
 
-def probe(address, timeout=.6):
+def local_ipv4_addresses():
+    """Return IPv4 addresses assigned to this Mac so sing-box's 0.0.0.0:9302
+    inbound never reflects discovery probes as phantom PS5 hosts."""
+    ips = {"127.0.0.1"}
+    try:
+        out = subprocess.run(["/sbin/ifconfig"], capture_output=True, text=True, timeout=3).stdout
+        ips.update(re.findall(r"\binet\s+(\d{1,3}(?:\.\d{1,3}){3})\b", out))
+    except (OSError, subprocess.SubprocessError):
+        pass
+    try:
+        for info in socket.getaddrinfo(socket.gethostname(), None, socket.AF_INET):
+            if info and info[4]:
+                ips.add(info[4][0])
+    except OSError:
+        pass
+    return ips
+
+
+def probe(address, timeout=.6, local_ips=None):
     address = manager.console_address(address)
+    if address in (local_ips if local_ips is not None else local_ipv4_addresses()):
+        return None
     try:
         with socket.socket(socket.AF_INET, socket.SOCK_DGRAM) as client:
             client.settimeout(timeout)
@@ -48,9 +68,12 @@ def probe(address, timeout=.6):
 
 def discover():
     # Unicast also works on networks that suppress broadcast discovery.
-    hosts = [str(ip) for net in manager.CONSOLE_NETWORKS for ip in net.hosts()]
+    # Exclude this Mac's own IPv4 interfaces (e.g. en1 / bridge100) to avoid
+    # hitting local sing-box 0.0.0.0:9302 forwarding reflection.
+    local_ips = local_ipv4_addresses()
+    hosts = [str(ip) for net in manager.CONSOLE_NETWORKS for ip in net.hosts() if str(ip) not in local_ips]
     with concurrent.futures.ThreadPoolExecutor(max_workers=48) as pool:
-        found = [item for item in pool.map(probe, hosts) if item]
+        found = [item for item in pool.map(lambda ip: probe(ip, local_ips=local_ips), hosts) if item]
     return sorted(found, key=lambda item: tuple(map(int, item["address"].split("."))))
 
 
@@ -92,6 +115,8 @@ def snapshot(config=manager.PROFILE):
 def apply(address, identity, automatic, config=manager.PROFILE, runtime=None, expected=None):
     config = Path(config)
     address = manager.console_address(address)
+    if address in local_ipv4_addresses():
+        raise manager.Problem("此 IP 为本机 Mac 地址，不能设为 PS5 转发目标。")
     if type(automatic) is not bool or not re.fullmatch(r"[0-9A-F]{12}", identity):
         raise manager.Problem("主机设置参数不正确。")
     runtime = runtime or manager.Runtime(manager.BINARY, config)
