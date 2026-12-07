@@ -8,8 +8,8 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <title>PS5 Portal</title>
 <link rel="icon" href="/assets/icon.svg">
-<link rel="stylesheet" href="/assets/app.css?v=20261208-apple13">
-<script src="/assets/app.js?v=20261208-apple13" defer></script>
+<link rel="stylesheet" href="/assets/app.css?v=20261208-apple14">
+<script src="/assets/app.js?v=20261208-apple14" defer></script>
 </head>
 <body>
 <svg class="svg-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
@@ -426,10 +426,12 @@
        <button id="access-refresh" class="ghost-icon" type="button" aria-label="刷新白名单"><svg class="icon sm"><use href="#i-refresh"/></svg></button>
       </div>
       <div id="access-devices" class="bento-sublist"></div>
-      <form id="access-add-form" class="bento-add-grid">
-       <input id="access-name" class="clean-input" maxlength="64" placeholder="设备备注" required>
-       <input id="access-ip" class="clean-input mono" autocomplete="off" spellcheck="false" placeholder="公网 IPv6（2001:db8:...）" required>
-       <button class="btn-subtle sm" type="submit">添加</button>
+      <form id="access-add-form" class="bento-add-stack">
+       <input id="access-ip" class="clean-input mono" autocomplete="off" spellcheck="false" placeholder="公网 IPv6（如 2001:db8:...）" required>
+       <div class="bento-foot-form">
+        <input id="access-name" class="clean-input" maxlength="64" placeholder="设备备注（如：朋友的 iPad）" required>
+        <button class="btn-subtle sm" type="submit">添加</button>
+       </div>
       </form>
      </div>
      <p id="access-error" class="feedback error" role="alert" hidden></p>

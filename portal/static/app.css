@@ -1516,10 +1516,15 @@ textarea.clean-input { min-height: 68px; resize: vertical; line-height: 1.5; }
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--line);
 }
+.bento-head .g-lead { min-width: 0; flex: 1; }
+.bento-head .g-main small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.bento-head .row-actions { flex: none; flex-wrap: nowrap; gap: 6px; }
+.bento-head .mono-val { font-size: 13px; padding: 4px 8px; white-space: nowrap; }
+.bento-head .seg { flex: none; }
 .bento-body {
   border: 0;
   margin: 0;
@@ -1550,7 +1555,16 @@ textarea.clean-input { min-height: 68px; resize: vertical; line-height: 1.5; }
   border: 1px solid var(--line);
   padding: 0 12px;
 }
-.bento-sublist .list-row { padding: 10px 0; }
+.bento-sublist .list-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px 10px;
+  padding: 10px 0;
+}
+.bento-sublist .list-row > div:first-child { min-width: 0; }
+.bento-sublist .list-row small { font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bento-sublist .list-row .row-actions { flex-wrap: nowrap; gap: 6px; }
 .bento-foot-form {
   display: flex;
   align-items: center;
@@ -1558,11 +1572,9 @@ textarea.clean-input { min-height: 68px; resize: vertical; line-height: 1.5; }
   margin-top: auto;
 }
 .bento-foot-form .clean-input { flex: 1; min-width: 0; }
-.bento-add-grid {
+.bento-add-stack {
   display: grid;
-  grid-template-columns: minmax(0, 0.72fr) minmax(0, 1.28fr) auto;
   gap: 8px;
-  align-items: center;
   margin-top: auto;
 }
 .bento-two-fields {
@@ -1576,12 +1588,25 @@ textarea.clean-input { min-height: 68px; resize: vertical; line-height: 1.5; }
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 12px 14px;
+  padding: 13px 14px;
   border-radius: 12px;
   background: var(--surface-sub);
   border: 1px solid var(--line);
 }
-.ddns-bento-status .ddns-status-actions { justify-content: flex-start; }
+.ddns-bento-status .ddns-status-info .mono-sm {
+  padding-left: 0;
+  font-size: 11.5px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ddns-bento-status .ddns-status-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+.ddns-bento-status .ddns-status-actions > button { width: 100%; }
 .bento-details {
   border-radius: 12px;
   border: 1px solid var(--line);
@@ -1686,7 +1711,7 @@ textarea.clean-input { min-height: 68px; resize: vertical; line-height: 1.5; }
   .g-sublist { padding: 0 18px; }
   .form-grid { grid-template-columns: 1fr; }
   .bento-card { padding: 18px; }
-  .bento-add-grid, .bento-two-fields { grid-template-columns: 1fr; }
+  .bento-two-fields { grid-template-columns: 1fr; }
   .preset-chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .event-row { grid-template-columns: 1fr; gap: 2px; }
   .date-strip { width: 100%; }

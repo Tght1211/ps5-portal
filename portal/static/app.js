@@ -1208,12 +1208,12 @@ function renderDdns(data, forceFill = false) {
 
   $('ddns-enabled').checked = Boolean(data.enabled);
   const summary = !data.installed
-    ? '未检测到 ddns-go 程序，请先在 Mac 上安装'
+    ? '未检测到 ddns-go 程序'
     : data.enabled && data.domain
-      ? `${data.providerName} · ${data.domain} · 每 ${data.interval} 秒检查`
+      ? `${data.domain} · 每 ${data.interval}s 巡检`
       : data.configured
-        ? `已配置 ${data.domain}（当前未开启）`
-        : '可选高级功能 · 绑定固定子域名，换 IPv6 无需手动改地址';
+        ? `已配置 ${data.domain}（未开启）`
+        : '绑定固定子域名，换 IPv6 自动跟随';
   text('ddns-summary', summary);
 
   const showStatus = Boolean(data.installed && (data.configured || data.domain));
@@ -1225,10 +1225,10 @@ function renderDdns(data, forceFill = false) {
     setDot('ddns-dot', tone);
     text('ddns-sync-msg', data.syncMessage || '—');
     const detailTxt = data.syncState === 'synced' && data.resolvedIpv6?.length
-      ? `AAAA 指向：${data.resolvedIpv6[0]}`
+      ? `${data.resolvedIpv6[0]}`
       : data.resolvedIpv6?.length
-        ? `公网 AAAA：${data.resolvedIpv6[0]}  ·  本机监听：${data.activeIpv6 || '—'}`
-        : `本机监听：${data.activeIpv6 || '—'}  ·  暂无公网 AAAA 记录`;
+        ? `公网 ${data.resolvedIpv6[0]} · 本机 ${data.activeIpv6 || '—'}`
+        : `本机 ${data.activeIpv6 || '—'} · 暂无公网 AAAA`;
     text('ddns-dns-detail', detailTxt);
     $('ddns-copy-domain').hidden = !data.domain;
   }
